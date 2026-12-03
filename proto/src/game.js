@@ -139,10 +139,27 @@ function drawPlayer(x2,t){let k=P.moving?'walk':P.anim,fr;
 function drawField(x2){for(const b of [3,4,5]){const sp=SPOTS.north.find(s=>s.band===b);const m=sp.mat;const pr=S.prog[m]||0;if(!unlocked(m))continue;
   for(let i=8;i<=12;i++){if(pr>=1)x2.drawImage(IM.dirt,0,0,16,16,i*T,b*T,T,T);if(pr>=2)x2.drawImage(IM.plants,(Math.min(4,pr-1+1))*16,MAT[m].row*16,16,16,i*T,b*T-6,T,T)}}}
 function drawNPCs(x2,t){for(const s of SPOTS[S.world]){if(!s.npc)continue;const im=IM['npc_'+s.npc];const by=Math.floor(t/400+s.at[0])%2;x2.drawImage(im,0,0,48,48,s.at[0]-48,s.at[1]-80-by,96,96)}}
+// ---------------- クリックできる物を光らせる（白いふちが約2.5秒でじんわり明滅。マウスをのせた物は明るいまま）
+let hoverId=null;const GLOW=DATA.G||{},GLC={};
+function ring(src,w,h){ // 形(アルファ)から、内側の白いふち(1ドット)＋外側のうすい光(2ドット)を作る
+ const c=document.createElement('canvas');c.width=w+12;c.height=h+12;const x=c.getContext('2d');
+ const halo=(r,a)=>{const k=document.createElement('canvas');k.width=c.width;k.height=c.height;const y=k.getContext('2d');
+  for(let dx=-r;dx<=r;dx+=2)for(let dy=-r;dy<=r;dy+=2)if(dx*dx+dy*dy<=r*r+2)y.drawImage(src,6+dx,6+dy);
+  y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,k.width,k.height);x.globalAlpha=a;x.drawImage(k,0,0)};
+ halo(4,.5);halo(2,1);x.globalAlpha=1;x.globalCompositeOperation='destination-out';x.drawImage(src,6,6);return c}
+function objRing(id){if(GLC[id])return GLC[id];const g=GLOW[id],im=IM['g_'+id];if(!g||!im)return null;return GLC[id]=ring(im,im.width,im.height)}
+function npcRing(n){const k='npc_'+n;if(GLC[k])return GLC[k];const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(IM[k],0,0,48,48,0,0,96,96);return GLC[k]=ring(c,96,96)}
+function glowOn(s){if(working||room)return false;if(s.act==='work'){if(S.stamina<=0||!unlocked(s.mat))return false}return true}
+function glowA(s,t){return s.id===hoverId?1:.2+.8*(.5-.5*Math.cos(t/2500*Math.PI*2))}
+function drawGlow(t){for(const s of SPOTS[S.world]){if(s.npc||!glowOn(s))continue;ctx.globalAlpha=glowA(s,t);
+  if(GLOW[s.id]){const c=objRing(s.id);if(c)ctx.drawImage(c,GLOW[s.id].x-6,GLOW[s.id].y-6)}
+  else{const r=s.r;ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.roundRect(r[0]-1,r[1]-1,r[2]+2,r[3]+2,10);ctx.stroke();
+   ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.beginPath();ctx.roundRect(r[0]+2,r[1]+2,r[2]-4,r[3]-4,8);ctx.stroke()}}
+ ctx.globalAlpha=1}
 let parts=[];
-function drawWorld(t){ctx.drawImage(IM['map_'+S.world],0,0);if(S.world==='north')drawField(ctx);
+function drawWorld(t){ctx.drawImage(IM['map_'+S.world],0,0);if(S.world==='north')drawField(ctx);drawGlow(t);
  // 奥にいる物から順に
- const items=[];for(const s of SPOTS[S.world])if(s.npc)items.push({y:s.at[1],f:()=>{const im=IM['npc_'+s.npc];const by=Math.floor(t/420+s.at[0]/50)%2;ctx.drawImage(im,0,0,48,48,s.at[0]-48,s.at[1]-80-by,96,96)}});
+ const items=[];for(const s of SPOTS[S.world])if(s.npc)items.push({y:s.at[1],f:()=>{const im=IM['npc_'+s.npc];const by=Math.floor(t/420+s.at[0]/50)%2;if(glowOn(s)){ctx.globalAlpha=glowA(s,t);ctx.drawImage(npcRing(s.npc),s.at[0]-48-6,s.at[1]-80-by-6);ctx.globalAlpha=1}ctx.drawImage(im,0,0,48,48,s.at[0]-48,s.at[1]-80-by,96,96)}});
  if(!room)items.push({y:P.y,f:()=>drawPlayer(ctx,t)});items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
  for(const p of parts){const e=t-p.t0;if(e<0||e>p.life)continue;const u=e/p.life;ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x+p.vx*u*40),Math.round(p.y+p.vy*u*40+p.gy*u*u*40),p.s,p.s)}
  parts=parts.filter(p=>t-p.t0<p.life)}
@@ -189,8 +206,8 @@ const subjName=sj=>(S.grade<=2?SUBJN12:SUBJN)[sj];
 const tip=$('tip');
 function showTip(text,x,y){if(!text){tip.style.display='none';return}tip.textContent=text;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.max(4,Math.min(956-w,x+14))+'px';tip.style.top=Math.max(4,Math.min(500,y+18))+'px'}
 const isTouch=matchMedia('(hover: none)').matches;
-view.addEventListener('mousemove',e=>{if(isTouch||working||room||ovOpen())return showTip('');const [x,y]=evPos(e);const s=hitSpot(x,y);view.style.cursor=s?'pointer':'default';showTip(s?spotLabel(s):'',x,y)});
-view.addEventListener('mouseleave',()=>showTip(''));
+view.addEventListener('mousemove',e=>{if(isTouch||working||room||ovOpen()){hoverId=null;return showTip('')}const [x,y]=evPos(e);const s=hitSpot(x,y);hoverId=s?s.id:null;view.style.cursor=s?'pointer':'default';showTip(s?spotLabel(s):'',x,y)});
+view.addEventListener('mouseleave',()=>{hoverId=null;showTip('')});
 for(const d of ['L','R','U','D']){const el=$('ar'+d);el.onclick=()=>{showTip('');goExit(d)};el.onmousemove=e=>{if(isTouch)return;const [x,y]=evPos(e);showTip(el.dataset.tip,x,y)};el.onmouseleave=()=>showTip('')}
 view.addEventListener('click',e=>{startAudio();if(working||sliding||room||ovOpen())return;const [x,y]=evPos(e);const s=hitSpot(x,y);if(!s)return;showTip('');snd('click');
  goTo(s.st,()=>{P.dir=s.f;doAct(s)})});

@@ -21,6 +21,9 @@ D={}
 for n in ['north','west','center','east','south']:
   im=Image.open(f'data/{n}.png').convert('RGBA');A['map_'+n]=png(im)
   D[n]={'road':json.load(open(f'data/{n}_road.json'))}
+# ---- 光るふちの形（glow_masks.py で作る）
+G={}
+for k,v in json.load(open('data/glow_masks.json')).items():A['g_'+k]=v['m'];G[k]={'x':v['x'],'y':v['y']}
 # ---- 主人公（男の子＝ボブ、女の子）
 SH={'b':M+'cozy-boy-bob/boy_','g':os.path.dirname(g('girl/girl_idle.png'))+'/girl_'}
 for w,pre in SH.items():
@@ -116,7 +119,7 @@ print({k:{g_:len(v) for g_,v in Q[k].items()} for k in Q})
 SND={k:enc(open(f'/home/claude/farm/{f}.mp3','rb').read(),'audio/mpeg') for k,f in {'ok':'bing_1','click':'bip_1','ng':'boo_1','harvest':'flute_1'}.items()}
 # ---- 組み立て
 tpl=open('tpl.html').read();js=open('game.js').read()
-data=json.dumps({'A':A,'D':D,'PAL':PAL,'F':F,'SND':SND},ensure_ascii=False)
+data=json.dumps({'A':A,'D':D,'G':G,'PAL':PAL,'F':F,'SND':SND},ensure_ascii=False)
 qjs=json.dumps(Q,ensure_ascii=False)
 chars=set(re.sub(r'data:[^"\']+','',tpl+js))|set(qjs)|set(json.dumps(F,ensure_ascii=False))
 chars|=set(chr(c) for c in range(0x20,0x7f))
