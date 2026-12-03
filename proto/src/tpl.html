@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>まなびタウン（しさく）</title>
+<style>
+@font-face{font-family:Dot;src:url(__FONT__) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#2b2433;user-select:none;-webkit-user-select:none}
+body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
+#stage{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;overflow:hidden;background:#9fc7c9}
+#view{position:absolute;left:0;top:0;width:960px;height:540px;overflow:hidden}
+.world{position:absolute;left:0;top:0;width:960px;height:540px;image-rendering:pixelated;transform-origin:0 0}
+#tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;transition:background-color 1.2s;z-index:2}
+.px{image-rendering:pixelated}
+.pb{border-style:solid;border-width:12px;border-image-repeat:stretch;image-rendering:pixelated;background-clip:padding-box}
+.btn{position:absolute;height:48px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;cursor:pointer;transition:transform .1s;white-space:nowrap}
+.btn:hover{transform:scale(1.05)}
+.btn.off{opacity:.45;pointer-events:none}
+#menuBtn{right:12px;top:10px;width:120px;z-index:20}
+#hud{position:absolute;right:140px;top:10px;height:48px;width:300px;border-width:12px;display:flex;align-items:center;justify-content:space-around;font-size:16px;z-index:20;pointer-events:none}
+#hud .g{display:flex;align-items:center;gap:6px;height:24px}
+#bar{width:96px;height:14px;background:#7a5a3d;box-shadow:0 0 0 2px #5a3e2b;position:relative}
+#barIn{position:absolute;left:0;top:0;bottom:0;background:#e8b04a;transition:width .3s}
+#coinIco{width:16px;height:16px;border-radius:50%;background:#f0c44a;box-shadow:0 0 0 2px #8a5a1e inset}
+#backBtn{left:12px;top:10px;width:120px;z-index:20}
+.arrow{position:absolute;width:56px;height:56px;z-index:15;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.arrow:hover{transform:scale(1.12)}
+.arrow i{display:block;width:0;height:0;border:14px solid transparent}
+#arL{left:6px;top:242px}#arL i{border-right:20px solid #5a3e2b;border-left:0}
+#arR{right:6px;top:242px}#arR i{border-left:20px solid #5a3e2b;border-right:0}
+#arU{left:452px;top:66px}#arU i{border-bottom:20px solid #5a3e2b;border-top:0}
+#arD{left:452px;bottom:6px}#arD i{border-top:20px solid #5a3e2b;border-bottom:0}
+#tip{position:absolute;height:32px;padding:0 10px;font-size:16px;line-height:32px;background:#fff6e0;box-shadow:0 0 0 2px #5a3e2b;z-index:30;pointer-events:none;white-space:nowrap;display:none}
+#panel{position:absolute;left:16px;top:296px;width:928px;height:232px;border-width:18px;padding:6px;z-index:12;transition:transform .2s ease-in}
+#panel.away{transform:translateY(260px)}
+#q{height:56px;font-size:24px;line-height:28px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+#ch{margin-top:8px;height:120px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:56px 56px;gap:8px 16px}
+.c{height:56px;border-width:8px;font-size:24px;line-height:20px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;overflow:hidden;padding:0 6px;transition:transform .1s}
+.c:hover{transform:scale(1.03)}
+.c.ok{filter:hue-rotate(60deg) saturate(1.6)}
+.c.ng{filter:hue-rotate(-30deg) saturate(2.2);animation:shake .3s}
+.c.dim{opacity:.45}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#ch.lock .c{pointer-events:none}
+.c.wide{grid-column:1 / span 2;width:440px;justify-self:center}
+#prog{position:absolute;left:144px;top:10px;width:368px;height:48px;z-index:12;font-size:16px;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
+#prog.away{opacity:0;pointer-events:none}
+#mk{position:absolute;left:48px;top:96px;width:144px;height:144px;image-rendering:pixelated;z-index:25;pointer-events:none;opacity:0}
+#mk.show{animation:mk .6s ease-out both}
+@keyframes mk{0%{opacity:1;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}45%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.plus{position:absolute;height:40px;font-size:24px;line-height:40px;text-align:center;color:#fff8c8;text-shadow:0 3px 0 #5a3e2b,2px 0 0 #5a3e2b,-2px 0 0 #5a3e2b,0 -2px 0 #5a3e2b;z-index:31;pointer-events:none;animation:plus 1.2s ease-out both;white-space:nowrap}
+@keyframes plus{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.2)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#ov{position:absolute;inset:0;background:rgba(43,36,51,.55);display:flex;align-items:center;justify-content:center;z-index:40}
+#box{width:720px;height:448px;border-width:18px;position:relative;padding:8px 12px}
+#box h1{font-size:24px;font-weight:normal;height:40px;line-height:40px;text-align:center}
+#box .x{position:absolute;right:8px;top:4px;width:96px}
+.row{display:flex;align-items:center;gap:8px;height:48px}
+.lst{display:grid;gap:8px}
+.card{height:64px;border-width:8px;display:flex;align-items:center;gap:8px;padding:0 8px;font-size:16px;overflow:hidden}
+.card canvas{width:32px;height:32px;flex:none}
+.card .nm{flex:1;overflow:hidden;white-space:nowrap}
+.card .pr{width:96px;text-align:right}
+.sb{position:static;height:40px;width:88px;font-size:16px;border-width:8px}
+.pager{position:absolute;left:0;right:0;bottom:8px;height:48px;display:flex;justify-content:center;align-items:center;gap:16px;font-size:16px}
+.pager .btn{position:static;width:96px}
+.msg{font-size:16px;line-height:28px;text-align:center;padding:24px 16px}
+#talk{position:absolute;left:16px;top:380px;width:928px;height:148px;border-width:18px;z-index:35;padding:6px 12px;font-size:24px;line-height:36px;cursor:pointer}
+#talk b{display:block;font-weight:normal;font-size:16px;height:24px;line-height:24px}
+.hide{display:none!important}
+.tabs{display:flex;gap:8px;height:48px;margin-bottom:8px}
+.tabs .btn{position:static;width:120px}
+.pb.sel{filter:brightness(1.08) saturate(1.3)}
+.grid6{display:grid;grid-template-columns:repeat(3,160px);grid-template-rows:56px 56px;gap:12px 16px;justify-content:center}
+.gb{height:56px;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s}
+.gb:hover{transform:scale(1.05)}
+#cs{display:flex;gap:16px;height:150px;align-items:center;justify-content:center}
+.who{width:120px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:16px}
+.who canvas{width:96px;height:96px;image-rendering:pixelated}
+.sws{display:grid;grid-template-columns:repeat(4,64px);grid-template-rows:56px 56px;gap:8px}
+.sw{width:64px;height:56px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sw i{display:block;width:28px;height:20px;box-shadow:0 0 0 2px #5a3e2b}
+/* 家の中 */
+#room{position:absolute;inset:0;z-index:16;background:#3b2d2a}
+#roomCv{position:absolute;left:0;top:0;width:960px;height:540px;image-rendering:pixelated}
+#roomName{left:316px;top:10px;width:180px;pointer-events:none}
+#rmL{left:12px;top:246px;width:56px}#rmR{right:12px;top:246px;width:56px}
+#editBtn{left:144px;top:10px;width:160px}
+#tray{position:absolute;left:96px;bottom:8px;width:768px;height:88px;border-width:12px;display:flex;align-items:center;gap:8px;padding:0 8px;z-index:18}
+.ti{width:96px;height:56px;border-width:8px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:16px}
+.ti canvas{width:40px;height:40px;image-rendering:pixelated}
+.ti.sel{filter:brightness(1.15) saturate(1.5)}
+#tray .btn{position:static;width:64px;flex:none}
+#tray .sp{flex:1;display:flex;gap:8px;justify-content:center}
+</style></head><body>
+<div id="stage">
+  <div id="view"></div>
+  <div id="tint"></div>
+  <div class="arrow pb hide" id="arL"><i></i></div><div class="arrow pb hide" id="arR"><i></i></div>
+  <div class="arrow pb hide" id="arU"><i></i></div><div class="arrow pb hide" id="arD"><i></i></div>
+  <div id="hud" class="pb"><div class="g">げんき<div id="bar"><div id="barIn"></div></div><span id="genN">40</span></div><div class="g"><i id="coinIco"></i><span id="coinN">0</span></div></div>
+  <div class="btn pb" id="menuBtn">メニュー</div>
+  <div class="btn pb hide" id="backBtn">もどる</div>
+  <div class="pb hide" id="prog"></div>
+  <div class="pb away" id="panel"><div id="q"></div><div id="ch"></div></div>
+  <canvas id="mk" width="24" height="24"></canvas>
+  <div id="room" class="hide"><canvas id="roomCv" width="960" height="540"></canvas>
+    <div class="btn pb" id="roomName"></div>
+    <div class="btn pb" id="rmL">&lt;</div><div class="btn pb" id="rmR">&gt;</div>
+    <div class="btn pb" id="editBtn">かぐを おく</div>
+    <div class="pb hide" id="tray"></div>
+  </div>
+  <div class="pb hide" id="talk"><b></b><span></span></div>
+  <div id="ov" class="hide"><div class="pb" id="box"></div></div>
+  <div id="tip"></div>
+</div>
+<script>
+const DATA=/*DATA*/, QDB=/*Q*/;
+/*JS*/
+</script></body></html>
