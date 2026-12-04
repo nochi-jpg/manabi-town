@@ -35,4 +35,8 @@ for w,ids in OBJ.items():
     b=io.BytesIO();c.save(b,'PNG',optimize=True)
     out[i]={'x':bb[0],'y':bb[1],'m':'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()}
     print(w,i,bb)
-os.chdir(cwd);json.dump(out,open('/home/claude/town/data/glow_masks.json','w'))
+# 作業で使う物の絵（木を切る広場に立てる木）
+def durl(im):
+  b=io.BytesIO();im.save(b,'PNG',optimize=True);return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+objs={'tree':durl(M.TR(10))}
+os.chdir(cwd);json.dump(out,open('/home/claude/town/data/glow_masks.json','w'));json.dump(objs,open('/home/claude/town/data/objs.json','w'))

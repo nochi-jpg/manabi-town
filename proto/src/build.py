@@ -24,10 +24,11 @@ for n in ['north','west','center','east','south']:
 # ---- 光るふちの形（glow_masks.py で作る）
 G={}
 for k,v in json.load(open('data/glow_masks.json')).items():A['g_'+k]=v['m'];G[k]={'x':v['x'],'y':v['y']}
+for k,v in json.load(open('data/objs.json')).items():A['o_'+k]=v
 # ---- 主人公（男の子＝ボブ、女の子）
 SH={'b':M+'cozy-boy-bob/boy_','g':os.path.dirname(g('girl/girl_idle.png'))+'/girl_'}
 for w,pre in SH.items():
-  for k in ['walk','idle','hoe','water','chop','hold_idle','hold_walk']:
+  for k in ['walk','idle','hoe','water','chop','hold','hold_idle','hold_walk']:
     A[f'{w}_{k}']=png(Image.open(pre+k+'.png').convert('RGBA'))
 PAL=json.load(open(M+'hair-colors/palette.json'))
 # ---- NPC（wearables/npc.py の作り方）

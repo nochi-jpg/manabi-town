@@ -7,12 +7,14 @@
 
 ## いまの状態
 - シナリオなしの試作 `proto/manabi-town.html` ができた。ユーザーが手ざわりを確認中 → 直してからシナリオを足す方針
-- 試作のソース：`proto/src/`（build.py・tpl.html・game.js）。マップは assets の各 .py を `GAME=1` で実行して `/home/claude/town/data/` に書き出し → `python3 src/build.py`
+- 2026-12-05：「作業感が強い・やらされてる感・演出が弱い」の指摘で、作業場を「5問でエネルギー → ミニゲームで収穫」に作り直した（SPEC 9章「作業場の流れ」）。10か所ぜんぶ入れて、ユーザーの確認待ち
+- 試作のソース：`proto/src/`（build.py・splice.py・glow_masks.py・tpl.html・game.js）。ふだんの作り直しは `splice.py`。マップは assets の各 .py を `GAME=1` で実行して `/home/claude/town/data/` に書き出し → `python3 src/build.py`
 - 問題データ：nochi-jpg/manabi-resource の dist/questions.json（kana）
 
 ## 仮・未実装
 - 家の壁・床・かまど・料理の絵は仮（料理の絵はユーザーが用意する）。顔アイコンもユーザーが用意
 - いちご・たまねぎの育つ絵は使いまわし。ミドリ・サキのドットは未作成
+- 南の「すなはま」は地図に砂が描かれていない（草の上でほる）
 - ふくや（着せかえ）・交易（テキストコード）・セーブ画像書き出し・シナリオは未実装
 - 町の人の1話ごとの会話は SPEC に案の表あり（未確認）
 - 売り値・コインの量、家具屋・服屋の品ぞろえは未決定
