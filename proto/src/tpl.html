@@ -132,6 +132,21 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 .dgrid .sb{width:212px}
 .dgrid.c4{grid-template-columns:repeat(4,160px)}
 .dgrid.c4 .sb{width:160px}
+/* イベント・タイトル */
+#fade{position:absolute;inset:0;background:#1a1420;opacity:0;pointer-events:none;z-index:33}
+.bar{position:absolute;left:0;width:960px;height:40px;background:#000;z-index:30;pointer-events:none;transition:transform .45s ease}
+#barT{top:0;transform:translateY(-100%)}#barB{bottom:0;transform:translateY(100%)}
+#stage.ev #barT,#stage.ev #barB{transform:none}
+#stage.ev #guide,#stage.ev #hud,#stage.ev #menuBtn,#stage.ev .arrow,#stage.ev #prog,#stage.ttl #guide,#stage.ttl #hud,#stage.ttl #menuBtn,#stage.ttl .arrow,#stage.ttl #tip{opacity:0!important;pointer-events:none!important}
+#stage.ev #talk{top:344px}
+#banner{z-index:34}
+#titleScr{position:absolute;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center}
+.tlogo{margin-top:72px;height:96px;font-size:80px;line-height:96px;color:#fff8c8;animation:tfloat 3s ease-in-out infinite;
+ text-shadow:0 6px 0 #5a3e2b,4px 0 0 #5a3e2b,-4px 0 0 #5a3e2b,0 -4px 0 #5a3e2b,4px 4px 0 #5a3e2b,-4px 4px 0 #5a3e2b,4px -4px 0 #5a3e2b,-4px -4px 0 #5a3e2b}
+.tsub{margin-top:16px;height:32px;font-size:24px;line-height:32px;color:#fff8c8;text-shadow:0 3px 0 #5a3e2b,2px 0 0 #5a3e2b,-2px 0 0 #5a3e2b,0 -2px 0 #5a3e2b}
+.tbtns{margin-top:40px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.tbtns .sb{height:48px;font-size:20px}
+@keyframes tfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 #ov{position:absolute;inset:0;background:rgba(43,36,51,.55);display:flex;align-items:center;justify-content:center;z-index:40}
 #box{width:720px;height:448px;border-width:18px;position:relative;padding:8px 12px}
 #box h1{font-size:24px;font-weight:normal;height:48px;line-height:48px;text-align:center;margin-bottom:8px;padding:0 112px;white-space:nowrap;overflow:hidden}
@@ -190,6 +205,7 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
   <div id="mg" class="hide"></div>
   <div id="banner" class="hide"><div class="band"></div><div class="bt"></div><div class="bs"></div></div>
   <div id="big"></div><div id="flash"></div>
+  <div class="bar" id="barT"></div><div class="bar" id="barB"></div><div id="fade"></div><div id="titleScr" class="hide"></div>
   <div id="room" class="hide"><canvas id="roomCv" width="960" height="540"></canvas>
     <div class="btn pb" id="roomName"></div>
     <div class="btn pb" id="rmL">&lt;</div><div class="btn pb" id="rmR">&gt;</div>

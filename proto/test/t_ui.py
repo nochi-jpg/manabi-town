@@ -11,7 +11,11 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();pg=await b.new_page(viewport={'width':960,'height':540});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.goto('file://'+__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','manabi-town.html'))+'');await pg.wait_for_timeout(900)
-    await pg.get_by_text('3ねん').click();await pg.wait_for_timeout(150);await pg.get_by_text('けってい').click();await pg.wait_for_timeout(2000)
+    await pg.locator('.sb',has_text='はじめから').click();await pg.wait_for_timeout(1200)
+    await pg.get_by_text('3ねん').click();await pg.wait_for_timeout(150);await pg.get_by_text('けってい').click();await pg.wait_for_timeout(1500)
+    for i in range(300):  # 1わの イベントを さいごまで すすめる
+      if not await pg.evaluate("!!EV"):break
+      await pg.evaluate("if(talkOpen()){if(talkTy){clearInterval(talkTy);talkTy=null}$('talk').click()}");await pg.wait_for_timeout(120)
     await pg.evaluate("$('talk').classList.add('hide');talkCb=null;DBG=true;S.ch=7;S.qdone=[3,5,7];S.coin=9000;S.inv={komugi:12,sakana:30,milk:5,mokuzai:20,tamago:4};S.wear={h_crown:1,s_1_shima:1};S.furn={bed:1};hud()")
     await pg.add_script_tag(content=JS)
     allp=[]

@@ -3,9 +3,11 @@
 function playScene(L,done){let i=0;const next=()=>{if(i>=L.length){hud();done&&done();return}const [w,tx]=L[i++];say(NAMES[w]!=null?NAMES[w]:w,tx,next)};next()}
 async function startEp(n,done){S.ch=Math.max(S.ch,n);if(QUEST[n]&&!S.qdone.includes(n)&&!S.quest.includes(n))S.quest.push(n);
  if(n===10){S.clear=true;S.wear.h_hanakanmuri=(S.wear.h_hanakanmuri||0)+1}save();hud();
- await banner(EPT[n],`だい ${n} わ`);playScene(EP[n],done)}
+ runEvent(EP[n],[EPT[n],`だい ${n} わ`],done)}
 function playEpChain(L){if(!L.length)return;const n=L.shift();startEp(n,()=>playEpChain(L))}
-async function replayEp(n){await banner(EPT[n],`だい ${n} わ`);playScene(EP[n].concat(QDONE[n]||[]))}
+function replayEp(n){runEvent(EP[n],[EPT[n],`だい ${n} わ`],()=>{if(QDONE[n])replayQ(n)})}
+function replayQ(n){const npc=QUEST[n].npc,w=Object.keys(SPOTS).find(k=>SPOTS[k].some(s=>s.npc===npc)),sp=SPOTS[w].find(s=>s.npc===npc);
+ runEvent({w,tod:'day',cast:{[npc]:'spot',me:[sp.at[0]+56,sp.at[1]+40,'L']},s:QDONE[n].s})}
 const nextEpAt=()=>{for(let n=2;n<=10;n++)if(S.ch<n)return EPAT[n];return 0};
 // そんちょう（へんさい）：くぎりを こえたら その場で 話が はじまる
 function openMayor(){openBox('そんちょうの いえ',body=>{const d=()=>{body.innerHTML='';const left=DEBT-S.paid,nx=nextEpAt();
@@ -18,9 +20,9 @@ function pay(v){v=Math.min(v,S.coin,DEBT-S.paid);if(v<=0)return false;const befo
  if(L.length){closeBox();setTimeout(()=>playEpChain(L),200);return true}
  if(before<9000&&S.paid>=9000){closeBox();say('そんちょう','あと すこしだね。おまつりまで いっしょに がんばろう。');return true}return false}
 // 村の人と はなす（おねがいの とちゅうなら とどける）
-function talkTo(s){const nm=s.lb.replace(/（.*/,'');const n=S.quest.find(q=>QUEST[q].npc===s.npc);
+function talkTo(s){const nm=s.lb.replace(/（.*/,'');{const dx=P.x-s.at[0],dy=P.y-s.at[1];s._dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'L':'R'):(dy<0?'U':'D')}const n=S.quest.find(q=>QUEST[q].npc===s.npc);
  if(n){const q=QUEST[n];if((S.inv[q.mat]||0)>=q.n){S.inv[q.mat]-=q.n;S.quest=S.quest.filter(x=>x!==n);S.qdone.push(n);const li=LETTERS.findIndex(l=>l.after===n);if(li>=0&&!S.mail.includes(li))S.mail.push(li);
-   snd('ok');save();hud();return playScene(QDONE[n])}
+   snd('ok');save();hud();return runEvent({cast:QDONE[n].cast,s:QDONE[n].s})}
   return say(nm,`${QWAIT[s.npc]}（いま ${S.inv[q.mat]||0}こ）`)}
  const T=TALKS[s.npc]||{};let L=null;for(let c=S.ch;c>=0&&!L;c--)L=T[c];L=L||['……'];const i=(S.talkI[s.npc]||0)%L.length;S.talkI[s.npc]=i+1;save();say(nm,L[i])}
 // ---------------- じいちゃんの てがみ
@@ -159,7 +161,7 @@ function loadCard(){const f=document.createElement('input');f.type='file';f.acce
   im.src=URL.createObjectURL(file)};f.click()}
 // ---------------- メニュー
 let menuTab='inv',optN=0,optT=0;const DBGK='manabi-town-dbg';let DBG=false;try{DBG=localStorage.getItem(DBGK)==='1'}catch(e){}
-$('menuBtn').onclick=()=>{if(working||talkOpen())return;startAudio();snd('click');openMenu()};
+$('menuBtn').onclick=()=>{if(EV||TTL||working||talkOpen())return;startAudio();snd('click');openMenu()};
 function optTap(){const n=Date.now();if(n-optT>5000)optN=0;optT=n;optN++;if(optN>=20){optN=0;DBG=!DBG;try{DBG?localStorage.setItem(DBGK,'1'):localStorage.removeItem(DBGK)}catch(e){}plus(DBG?'デバッグモード オン':'デバッグモード オフ')}}
 function openMenu(){if(!DBG&&menuTab==='dbg')menuTab='inv';openBox('メニュー',body=>{const tabs=mk('','tabs');const T=[['inv','もちもの'],['todo','やること'],['log','きろく'],['opt','せってい']];if(DBG)T.push(['dbg','デバッグ']);
  T.forEach(([k,n])=>{const b=mk(n,'btn pb'+(menuTab===k?' sel':''));b.onclick=()=>{snd('click');if(k==='opt')optTap();menuTab=k;openMenu()};tabs.appendChild(b)});body.appendChild(tabs);

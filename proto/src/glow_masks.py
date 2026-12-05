@@ -83,6 +83,28 @@ def mknpc(base,hair,shirt,acc):
   f=nns['frame'](base,2,0);nns['recol'](f,nns['HAIR'][base],nns['HC'][hair]);nns['recol'](f,nns['SHIRT'][base],nns['SC'][shirt])
   for a in acc:nns[a](f)
   return f
+# 村の人の ぜんぶの 向き・歩くコマ（立つ・歩く）。じいちゃんは 今いる人を改造
+NPCS={'mayor':('boy','gin','navy',['glasses','beard']),'toru':('bob','kuro','red',['apron']),'gen':('boy','kuro','white',['hat']),'nami':('long','chairo','green',[]),
+ 'hakase':('bob','midori','white',['glasses']),'hana':('bob','gin','purple',['glasses']),'sora':('boy','ao','yellow',['hat']),'koko':('long','pink','pink',[]),
+ 'midori':('long','kiniro','yellow',['apron']),'saki':('bob','kuro','purple',['glasses']),'jii':('boy','gin','green',['beard'])}
+WALKP={'boy':nns['g']('boy/boy_walk.png'),'bob':nns['M']+'cozy-boy-bob/boy_walk.png','long':nns['g']('girl/girl_walk.png')}
+def npcSheet(base,hair,shirt,acc,kind):
+  src=nns['BASE'][base] if kind=='idle' else Image.open(WALKP[base]).convert('RGBA')
+  out=src.copy()
+  for r in range(src.height//48):
+    for c in range(src.width//48):
+      f=src.crop((c*48,r*48,c*48+48,r*48+48))
+      if not f.getbbox():continue
+      nns['recol'](f,nns['HAIR'][base],nns['HC'][hair]);nns['recol'](f,nns['SHIRT'][base],nns['SC'][shirt])
+      for a in acc:
+        try:nns[a](f)
+        except Exception:pass
+      out.paste(f,(c*48,r*48))
+  return out
 extra={'npc_midori':durl(mknpc('long','kiniro','yellow',['apron'])),'npc_saki':durl(mknpc('bob','kuro','purple',['glasses']))}
+for k,(b_,h_,s_,a_) in NPCS.items():
+  for kind in ('idle','walk'):
+    sh=npcSheet(b_,h_,s_,a_,kind);extra[f'ns_{k}_{kind}']=durl(sh)
+    if kind=='idle':sh.save(f'/tmp/ns_{k}.png')
 mknpc('long','kiniro','yellow',['apron']).resize((192,192),Image.NEAREST).save('/tmp/npc_midori.png');mknpc('bob','kuro','purple',['glasses']).resize((192,192),Image.NEAREST).save('/tmp/npc_saki.png')
 os.chdir(cwd);json.dump(out,open('/home/claude/town/data/glow_masks.json','w'));json.dump(objs,open('/home/claude/town/data/objs.json','w'));json.dump(icons,open('/home/claude/town/data/icons.json','w'));json.dump(wearj,open('/home/claude/town/data/wear.json','w'),ensure_ascii=False);json.dump(extra,open('/home/claude/town/data/extra_A.json','w'))

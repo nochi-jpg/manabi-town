@@ -121,7 +121,7 @@ print({k:{g_:len(v) for g_,v in Q[k].items()} for k in Q})
 # ---- 音
 SND={k:enc(open(f'/home/claude/farm/{f}.mp3','rb').read(),'audio/mpeg') for k,f in {'ok':'bing_1','click':'bip_1','ng':'boo_1','harvest':'flute_1'}.items()}
 # ---- 組み立て
-tpl=open('tpl.html').read();js=open('story.js').read()+'\n'+open('game.js').read()+'\n'+open('more.js').read()
+tpl=open('tpl.html').read();js=open('story.js').read()+'\n'+open('game.js').read()+'\n'+open('more.js').read()+'\n'+open('events.js').read()
 data=json.dumps({'A':A,'D':D,'G':G,'PAL':PAL,'F':F,'SND':SND,'W':json.load(open('data/wear.json'))},ensure_ascii=False)
 qjs=json.dumps(Q,ensure_ascii=False)
 chars=set(re.sub(r'data:[^"\']+','',tpl+js))|set(qjs)|set(json.dumps(F,ensure_ascii=False))
