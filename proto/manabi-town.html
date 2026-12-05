@@ -395,7 +395,7 @@ let sliding=false;
 function arrows(){const ex=EXIT[S.world]||{};const busyNow=working||room||sliding;
  for(const d of ['L','R','U','D']){const el=$('ar'+d);el.classList.toggle('hide',!ex[d]||busyNow);if(!ex[d])continue;el.dataset.tip=WNAME[ex[d][0]]+' へ';
   const cx=ex[d][1][0]*T+16,cy=ex[d][1][1]*T+16;el.style.right=el.style.bottom='auto';
-  if(d==='L'||d==='R'){el.style.left=(d==='L'?6:898)+'px';el.style.top=(cy-28)+'px'}else{el.style.left=(cx-28)+'px';el.style.top=(d==='U'?6:478)+'px'}}}
+  if(d==='L'||d==='R'){el.style.left=(d==='L'?6:898)+'px';el.style.top=(cy-28)+'px'}else{el.style.left=(cx-28)+'px';el.style.top=(d==='U'?66:478)+'px'}}}
 function goExit(d){const ex=EXIT[S.world][d];if(!ex||sliding)return;snd('click');goTo(ex[1],()=>slide(d,ex))}
 function slide(d,ex){sliding=true;arrows();const [w2,,ent]=ex;const old=cv;const nc=mkCanvas();view.appendChild(nc);
  const dx={L:960,R:-960,U:0,D:0}[d],dy={U:540,D:-540,L:0,R:0}[d];nc.style.transform=`translate(${-dx}px,${-dy}px)`;
