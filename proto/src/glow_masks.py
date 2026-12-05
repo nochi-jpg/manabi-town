@@ -72,4 +72,17 @@ for yy in range(16):
 ICON['ichigo']=Image.alpha_composite(ol,st)
 icons={k:durl(v) for k,v in ICON.items()}
 for k,v in ICON.items():v.resize((96,96),Image.NEAREST).save(f'/tmp/icon_{k}.png')
-os.chdir(cwd);json.dump(out,open('/home/claude/town/data/glow_masks.json','w'));json.dump(objs,open('/home/claude/town/data/objs.json','w'));json.dump(icons,open('/home/claude/town/data/icons.json','w'))
+# 着せかえの ぼうし（assets mods/wearables/wear.py の HATS）
+wsrc=open('/home/claude/assets/mods/wearables/wear.py').read();wsrc=wsrc[wsrc.index('OL=(35,19,18)'):wsrc.index('SIDE=')]
+wns={};exec(wsrc,wns)
+wearj={'hats':{k:[v[0],{c:list(rgb) for c,rgb in v[1].items()}] for k,v in wns['HATS'].items()}}
+# ミドリさん・サキさん（assets mods/wearables/npc.py の作り方で、今いる人を改造）
+nsrc=open('/home/claude/assets/mods/wearables/npc.py').read();nsrc=nsrc[:nsrc.index('NPC=[')]
+nns={};exec(nsrc,nns)
+def mknpc(base,hair,shirt,acc):
+  f=nns['frame'](base,2,0);nns['recol'](f,nns['HAIR'][base],nns['HC'][hair]);nns['recol'](f,nns['SHIRT'][base],nns['SC'][shirt])
+  for a in acc:nns[a](f)
+  return f
+extra={'npc_midori':durl(mknpc('long','kiniro','yellow',['apron'])),'npc_saki':durl(mknpc('bob','kuro','purple',['glasses']))}
+mknpc('long','kiniro','yellow',['apron']).resize((192,192),Image.NEAREST).save('/tmp/npc_midori.png');mknpc('bob','kuro','purple',['glasses']).resize((192,192),Image.NEAREST).save('/tmp/npc_saki.png')
+os.chdir(cwd);json.dump(out,open('/home/claude/town/data/glow_masks.json','w'));json.dump(objs,open('/home/claude/town/data/objs.json','w'));json.dump(icons,open('/home/claude/town/data/icons.json','w'));json.dump(wearj,open('/home/claude/town/data/wear.json','w'),ensure_ascii=False);json.dump(extra,open('/home/claude/town/data/extra_A.json','w'))

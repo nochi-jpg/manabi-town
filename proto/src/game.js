@@ -66,6 +66,8 @@ const SPOTS={
   {id:'sora',lb:'ソラ（はなす）',npc:'sora',at:[150,178],st:[4,6],f:'U',act:'talk'},
   {id:'toru',lb:'トオル（はなす）',npc:'toru',at:[680,178],st:[21,6],f:'U',act:'talk'},
   {id:'koko',lb:'ココ（はなす）',npc:'koko',at:[784,178],st:[24,6],f:'U',act:'talk'},
+  {id:'midori',lb:'ミドリ（はなす）',npc:'midori',at:[628,178],st:[19,6],f:'U',act:'talk'},
+  {id:'saki',lb:'サキ（はなす）',npc:'saki',at:[832,178],st:[26,6],f:'U',act:'talk'},
  ],
  north:[
   {id:'home',lb:'じぶんの いえ（なかに はいる）',r:[84,92,96,104],st:[4,8],f:'U',act:'home'},
@@ -96,14 +98,11 @@ const SPOTS={
  ],
 };
 for(const w in SPOTS)for(const s of SPOTS[w])if(s.npc)s.r=[s.at[0]-18,s.at[1]-46,36,50];
-const TALK={sora:['いらっしゃい！ とれた ものは ここで かいとるよ。','まいあさ ポストに チラシを いれてるから みてね。'],
- toru:['いい きを みると つくりたく なるんだ。','かぐは へやに おくと たのしいよ。'],koko:['その ふく、なかなか いいじゃん。','ふくやは まだ じゅんびちゅうなの。'],
- hakase:['この はたけには なにか ある……。','つちの ようすを しらべて いるんだ。'],hana:['うしたちは きょうも げんきだよ。','はちのすには ちかづきすぎないようにね。'],
- gen:['きを きるなら いい きを えらべ。','……なにか ようか。'],nami:['きょうは よく つれそう！','さかなの きもちに なるんだよ。'],mayor:['ゆっくりで いいからね。']};
 // ---------------- セーブ
 const KEY='manabi-town-proto-1';
 const NEW=()=>({v:1,grade:3,who:'b',hair:'aka',stamina:40,coin:0,paid:0,ch:0,inv:{},cnt:{rika:0,kokugo:0,shakai:0,sansu:0},prog:{},
- world:'north',pos:[4,9],day:'',flyer:'',shopF:[],orders:[],furn:{},placed:{living:[],kitchen:[],bed:[]},talkI:{},started:false,set:null});
+ world:'north',pos:[4,9],day:'',flyer:'',shopF:[],orders:[],furn:{},placed:{living:[],kitchen:[],bed:[]},talkI:{},started:false,set:null,
+ quest:[],qdone:[],mail:[],letters:[],reply:{},clear:false,wear:{},outfit:{},shopW:[],pid:'',trade:null,used:[]});
 let S=NEW();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)S=Object.assign(NEW(),s)}catch(e){}}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200)}
@@ -113,12 +112,12 @@ function rng(seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;retu
 function newDay(force){const k=dayKey();if(S.day===k&&!force)return false;S.day=k;S.stamina=40;const r=rng(k);
  const ms=Object.keys(MAT).filter(unlocked);S.flyer=ms[Math.floor(r()*ms.length)]||'komugi';
  const ids=FCAT.map(f=>f.id);S.shopF=[];while(S.shopF.length<8&&ids.length)S.shopF.push(ids.splice(Math.floor(r()*ids.length),1)[0]);
- S.orders=makeOrders(r);if(!S.set){S.world='north';S.pos=[4,9]}save();return true}
+ S.shopW=wearShop(r);S.orders=makeOrders(r);if(!S.set){S.world='north';S.pos=[4,9]}save();return true}
 // ---------------- 進み具合
 const lvOf=sj=>Math.min(10,1+Math.floor(S.cnt[sj]/15));
 function unlocked(m){const u=MAT[m].un;if(u.ch)return S.ch>=u.ch;return lvOf(MAT[m].subj)>=u.lv}
 const dishOpen=k=>Object.keys(DISH[k].r).every(unlocked);
-const hasKitchen=()=>S.ch>=3, hasBed=()=>S.ch>=5, bigLiving=()=>S.ch>=7, furnOpen=()=>S.ch>=2, clothOpen=()=>S.ch>=5;
+const hasKitchen=()=>S.qdone.includes(3), hasBed=()=>S.qdone.includes(5), bigLiving=()=>S.qdone.includes(7), furnOpen=()=>S.ch>=2, clothOpen=()=>S.qdone.includes(5);
 function makeOrders(r){const ms=Object.keys(MAT).filter(unlocked);const out=[];
  for(let i=0;i<3;i++){const bySub={};ms.forEach(m=>(bySub[MAT[m].subj]=bySub[MAT[m].subj]||[]).push(m));const subs=Object.keys(bySub);
   const need={};const pick=subs.sort(()=>r()-.5).slice(0,Math.min(2,subs.length));pick.forEach(sj=>{const l=bySub[sj];const m=l[Math.floor(r()*l.length)];need[m]=(need[m]||0)+1+Math.floor(r()*3)});
@@ -135,7 +134,7 @@ const HC={};function recolor(img,key){const id=img.src.length+key;if(HC[id])retu
  x.putImageData(d,0,0);return HC[id]=c}
 const DIRROW={U:0,D:2,L:4,R:6};
 const P={x:0,y:0,dir:'D',anim:'idle',t0:0,path:[],moving:false,actT:0};
-function sheet(k){return recolor(IM[S.who+'_'+k],S.hair)}
+function sheet(k){return dressed(k)}
 // シートの形（1つの向きの段数・からっぽでないコマ数）を絵から読む
 const FC={};function frameInfo(k,sh){if(FC[k])return FC[k];const cols=Math.round(sh.width/48),rpd=Math.max(1,Math.round(sh.height/48/4));
  const c=document.createElement('canvas');c.width=sh.width;c.height=sh.height;const x=c.getContext('2d');x.drawImage(sh,0,0);let n=cols*rpd;
@@ -183,7 +182,9 @@ function sparkle(x,y,n){const t=performance.now();for(let i=0;i<n;i++)parts.push
 // ---------------- 時間帯（スタミナ10ごと）
 function tintUpd(){const used=40-S.stamina;const c=used<10?'#ffffff':used<20?'#fff6e6':used<30?'#ffc9a0':'#7d86c4';$('tint').style.backgroundColor=c}
 // ---------------- HUD
-function guideText(){if(S.stamina>=SETN)return `しゅうかくを しよう！（あと ${Math.floor(S.stamina/SETN)}かい）`;
+function guideText(){if(S.mail.length)return 'ゆうびんうけに てがみが とどいてるよ！';
+ const qd=S.quest.find(n=>(S.inv[QUEST[n].mat]||0)>=QUEST[n].n);if(qd)return `${NAMES[QUEST[qd].npc]}に ${itemName(QUEST[qd].mat)}を とどけよう！`;
+ if(S.stamina>=SETN)return `しゅうかくを しよう！（あと ${Math.floor(S.stamina/SETN)}かい）`;
  if(S.orders.some(o=>!o.done&&Object.keys(o.need).every(m=>(S.inv[m]||0)>=o.need[m])))return 'けいじばんの ちゅうもんを とどけよう！';
  if(hasKitchen()&&Object.keys(DISH).some(k=>dishOpen(k)&&Object.entries(DISH[k].r).every(([m,n])=>(S.inv[m]||0)>=n)))return 'だいどころで りょうりを つくろう！';
  if(Object.values(S.inv).some(n=>n>0))return 'うりたい ものを ざっかやで うろう！';
@@ -236,13 +237,16 @@ const isTouch=matchMedia('(hover: none)').matches;
 view.addEventListener('mousemove',e=>{if(isTouch||working||room||ovOpen()){hoverId=null;return showTip('')}const [x,y]=evPos(e);const s=hitSpot(x,y);hoverId=s?s.id:null;view.style.cursor=s?'pointer':'default';showTip(s?spotLabel(s):'',x,y)});
 view.addEventListener('mouseleave',()=>{hoverId=null;showTip('')});
 for(const d of ['L','R','U','D']){const el=$('ar'+d);el.onclick=()=>{showTip('');goExit(d)};el.onmousemove=e=>{if(isTouch)return;const [x,y]=evPos(e);showTip(el.dataset.tip,x,y)};el.onmouseleave=()=>showTip('')}
-view.addEventListener('click',e=>{startAudio();if(working||sliding||room||ovOpen())return;const [x,y]=evPos(e);const s=hitSpot(x,y);if(!s)return;showTip('');snd('click');
+view.addEventListener('click',e=>{startAudio();if(working||sliding||room||ovOpen()||talkOpen())return;const [x,y]=evPos(e);const s=hitSpot(x,y);if(!s)return;showTip('');snd('click');
  goTo(s.st,()=>{P.dir=s.f;doAct(s)})});
 function doAct(s){({zakka:openZakka,mayor:openMayor,board:openBoard,furn:openFurn,cloth:openCloth,home:enterHome,mail:openMail,sign:()=>say('たてふだ','「はいっては いけない」'),
- talk:()=>{const L=TALK[s.npc];const i=(S.talkI[s.npc]||0)%L.length;S.talkI[s.npc]=i+1;save();say(s.lb.replace(/（.*/,''),L[i])},work:()=>askWork(s)})[s.act]()}
+ talk:()=>talkTo(s),work:()=>askWork(s)})[s.act]()}
 // ---------------- 会話まど
-let talkCb=null;function say(name,text,cb){const t=$('talk');t.querySelector('b').textContent=name;t.querySelector('span').textContent=text;t.classList.remove('hide');talkCb=cb||null}
-$('talk').onclick=()=>{snd('click');$('talk').classList.add('hide');const f=talkCb;talkCb=null;f&&f()};
+const ME=()=>S.who==='g'?'わたし':'ぼく', fill=t=>String(t).replace(/\{I\}/g,ME());
+let talkCb=null,talkTy=null;const talkOpen=()=>!$('talk').classList.contains('hide');
+function say(name,text,cb){const t=$('talk'),sp=t.querySelector('span');t.querySelector('b').textContent=fill(name);t.classList.remove('hide');talkCb=cb||null;
+ const full=fill(text);t._full=full;let i=0;clearInterval(talkTy);sp.textContent='';talkTy=setInterval(()=>{i++;sp.textContent=full.slice(0,i);if(i%2===0)tone(660,660,.02,'square',.015);if(i>=full.length){clearInterval(talkTy);talkTy=null}},24)}
+$('talk').onclick=()=>{if(talkTy){clearInterval(talkTy);talkTy=null;$('talk').querySelector('span').textContent=$('talk')._full;return}snd('click');$('talk').classList.add('hide');const f=talkCb;talkCb=null;f&&f()};
 // ---------------- まど（パネル）
 const ov=$('ov'),box=$('box');const ovOpen=()=>!ov.classList.contains('hide');
 function openBox(title,build,onClose){box.innerHTML='';const h=document.createElement('h1');h.textContent=title;box.appendChild(h);const x=mk('とじる','btn pb x');x.onclick=()=>{snd('click');closeBox();onClose&&onClose()};box.appendChild(x);const body=document.createElement('div');box.appendChild(body);build(body);ov.classList.remove('hide');showTip('')}
@@ -255,34 +259,18 @@ function pager(body,items,per,render,cols){let pg=0;const lst=document.createEle
  pv.onclick=()=>{snd('click');pg--;draw()};nx.onclick=()=>{snd('click');pg++;draw()};draw();return draw}
 function card(k,name,right,btns){const c=mk('','card pb');c.appendChild(ico(k));c.appendChild(mk(name,'nm'));if(right!=null)c.appendChild(mk(right,'pr'));(btns||[]).forEach(b=>c.appendChild(b));return c}
 function sbtn(t,f,off){const b=mk(t,'btn pb sb'+(off?' off':''));b.onclick=()=>{snd('click');f()};return b}
-// ざっかや（かいとり）
-function openZakka(){openBox('ソラの ざっかや（かいとり）',body=>{
- const top=mk('','row');top.style.justifyContent='center';top.textContent=S.flyer?`きょうの こうか かいとり：${itemName(S.flyer)}（1.5ばい）`:'';body.appendChild(top);
- const items=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0);
- if(!items().length){body.appendChild(mk('うれる ものが まだ ないよ。さぎょうばで あつめてきてね。','msg'));return}
- pager(body,items,3,(k,redraw)=>card(k,`${itemName(k)}　${S.inv[k]}こ`,itemPrice(k)+'コイン',[sbtn('ひとつ',()=>{sell(k,1);redraw()}),sbtn('ぜんぶ',()=>{sell(k,S.inv[k]);redraw()})]))})}
-function sell(k,n){n=Math.min(n,S.inv[k]||0);if(!n)return;S.inv[k]-=n;S.coin+=itemPrice(k)*n;tone(880,1320,.08,'triangle',.08);save();hud()}
 // そんちょう（へんさい）
 const DEBT=10000;
-function openMayor(){openBox('そんちょうの いえ',body=>{const d=()=>{body.innerHTML='';const left=DEBT-S.paid;
- body.appendChild(mk(left>0?`はたけの しようりょう：のこり ${left} コイン（いま ${S.ch} わ まで すすんだ）`:'ぜんぶ かえしおわった！','msg'));
- const r=mk('','row');r.style.justifyContent='center';[100,1000].forEach(v=>r.appendChild(sbtn(v+' かえす',()=>{pay(v);d()},S.coin<v||left<=0)));r.appendChild(sbtn('ぜんぶ',()=>{pay(Math.min(S.coin,left));d()},S.coin<=0||left<=0));body.appendChild(r);
- body.appendChild(mk('1000コイン かえすごとに おはなしが すすむ（いまは おはなしの かわりに メッセージだけ）','msg'))};d()})}
-function pay(v){v=Math.min(v,S.coin,DEBT-S.paid);if(v<=0)return;S.coin-=v;S.paid+=v;const ch=Math.min(10,Math.floor(S.paid/1000));const up=ch>S.ch;if(up)S.ch=ch;snd('ok');save();hud();
- if(up)setTimeout(()=>{closeBox();say('（おはなし）',`${S.ch} わの おはなしは じゅんびちゅう。いえを でると はじまる よてい。`,()=>{})},300)}
 // けいじばん（ちゅうもん）
 function openBoard(){openBox('けいじばん（ちゅうもん）',body=>{const items=()=>S.orders;
  pager(body,items,3,(o,redraw)=>{const c=mk('','card pb');c.style.height='96px';const need=mk('','nm');need.style.display='flex';need.style.gap='8px';need.style.alignItems='center';need.style.flexWrap='wrap';
   for(const m in o.need){const s=mk('','');s.style.display='flex';s.style.alignItems='center';s.style.gap='2px';s.appendChild(ico(m,24));s.appendChild(mk(`${itemName(m)} ${S.inv[m]||0}/${o.need[m]}`,''));need.appendChild(s)}
   c.appendChild(need);c.appendChild(mk(o.rew+'コイン','pr'));const ok=!o.done&&Object.keys(o.need).every(m=>(S.inv[m]||0)>=o.need[m]);
   c.appendChild(sbtn(o.done?'とどけた':'とどける',()=>{for(const m in o.need)S.inv[m]-=o.need[m];o.done=true;S.coin+=o.rew;snd('ok');save();hud();redraw()},!ok));return c})})}
-// ゆうびんうけ
-function openMail(){say('チラシ',`きょうの こうか かいとり：${itemName(S.flyer)} が いつもの 1.5ばい！（ソラの ざっかや）`)}
 // かぐや
 function openFurn(){if(!furnOpen())return say('かぐや','「トオルが てを けがして おやすみちゅう」と はりがみが ある。');
- openBox('トオルの かぐや（きょうの しなもの）',body=>{const items=()=>S.shopF;
+ openBox('トオルの かぐや',body=>{const items=()=>S.shopF;
   pager(body,items,4,(id,redraw)=>{const f=FCAT.find(x=>x.id===id);return card(id,f.n+((S.furn[id]||0)?`（もってる ${S.furn[id]}）`:''),f.p+'コイン',[sbtn('かう',()=>{if(S.coin<f.p)return;S.coin-=f.p;S.furn[id]=(S.furn[id]||0)+1;snd('ok');save();hud();redraw()},S.coin<f.p)])})})}
-function openCloth(){if(!clothOpen())return say('ふくや','「しばらく おやすみします」と はりがみが ある。');say('サキ','ふくは いま じゅんびちゅうなの。もう すこし まっててね。')}
 // ---------------- さぎょう（5問でエネルギー → ミニゲームで しゅうかく）
 let working=null,busy=false;const deck={};
 const SETN=5, GRADE=['ざんねん','いいね！','ぴったり！'], MULT=[1,1.5,2];
@@ -547,30 +535,6 @@ function openCook(){openBox('りょうり',body=>{const items=()=>Object.keys(DI
   c.appendChild(nm);const can=Object.keys(D.r).every(m=>(S.inv[m]||0)>=D.r[m]);
   c.appendChild(mk(`もってる ${S.inv[k]||0}`,'pr'));c.appendChild(sbtn('つくる',()=>{for(const m in D.r)S.inv[m]-=D.r[m];S.inv[k]=(S.inv[k]||0)+1;snd('harvest');save();redraw()},!can));return c})})}
 // ---------------- メニュー
-let menuTab='inv';
-$('menuBtn').onclick=()=>{startAudio();snd('click');openMenu()};
-function openMenu(){openBox('メニュー',body=>{const tabs=mk('','tabs');[['inv','もちもの'],['todo','やること'],['log','きろく'],['opt','せってい'],['dbg','デバッグ']].forEach(([k,n])=>{const b=mk(n,'btn pb'+(menuTab===k?' sel':''));b.onclick=()=>{snd('click');menuTab=k;openMenu()};tabs.appendChild(b)});body.appendChild(tabs);
- const c=mk('','');body.appendChild(c);({inv:menuInv,todo:menuTodo,log:menuLog,opt:menuOpt,dbg:menuDbg})[menuTab](c)})}
-function menuInv(c){const items=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0);if(!items().length)return c.appendChild(mk('まだ なにも もっていない','msg'));
- pager(c,items,6,k=>card(k,itemName(k),S.inv[k]+'こ'),'1fr 1fr')}
-function menuTodo(c){const left=DEBT-S.paid,nx=Math.ceil((S.paid+1)/1000)*1000-S.paid;
- const L=[`はたけの しようりょう：のこり ${left} コイン（つぎの おはなしまで あと ${Math.min(nx,left)}）`,`きょうの こうか かいとり：${itemName(S.flyer)}`,
-  `さぎょうばの レベル：はたけ ${lvOf('rika')}／もり ${lvOf('kokugo')}／ぼくじょう ${lvOf('shakai')}／みずうみ ${lvOf('sansu')}`];
- L.forEach(t=>{const d=mk(t,'msg');d.style.padding='8px';d.style.textAlign='left';c.appendChild(d)})}
-function menuLog(c){c.appendChild(mk('おはなしの きろくは シナリオを いれてから つかえるよ','msg'))}
-function menuOpt(c){const r=mk('','row');r.style.justifyContent='center';r.style.gap='16px';
- r.appendChild(sbtn('BGM '+(OPT.bgm?'オン':'オフ'),()=>{OPT.bgm=!OPT.bgm;openMenu()}));r.appendChild(sbtn('こうかおん '+(OPT.se?'オン':'オフ'),()=>{OPT.se=!OPT.se;openMenu()}));
- r.querySelectorAll('.sb').forEach(b=>b.style.width='180px');c.appendChild(r);
- const r2=mk('','row');r2.style.justifyContent='center';r2.style.marginTop='16px';const g=sbtn(`がくねん：${S.grade}ねん（かえる）`,()=>{S.grade=S.grade%6+1;save();openMenu()});g.style.width='280px';r2.appendChild(g);c.appendChild(r2)}
-function menuDbg(c){const box2=mk('','');box2.style.display='grid';box2.style.gridTemplateColumns='1fr 1fr';box2.style.gap='8px';c.appendChild(box2);
- const line=(label,get,set,min,max)=>{const r=mk('','row');r.style.gap='6px';const t=mk(label+'：'+get(),'');t.style.width='176px';r.appendChild(t);
-  r.appendChild(sbtn('-',()=>{set(Math.max(min,get()-1));save();hud();openMenu()},get()<=min));r.appendChild(sbtn('+',()=>{set(Math.min(max,get()+1));save();hud();openMenu()},get()>=max));r.querySelectorAll('.sb').forEach(b=>b.style.width='48px');return r};
- box2.appendChild(line('すすんだ わ',()=>S.ch,v=>{S.ch=v},0,10));
- [['rika','はたけ Lv'],['kokugo','もり Lv'],['shakai','ぼくじょう Lv'],['sansu','みずうみ Lv']].forEach(([k,n])=>box2.appendChild(line(n,()=>lvOf(k),v=>{S.cnt[k]=(v-1)*15},1,10)));
- const r=mk('','row');r.style.gap='8px';r.style.flexWrap='wrap';r.style.height='auto';r.style.marginTop='8px';
- [['コイン+1000',()=>{S.coin+=1000}],['げんき まんたん',()=>{S.stamina=40}],['げんき -10',()=>{S.stamina=Math.max(0,S.stamina-10)}],['そざい 10こずつ',()=>{Object.keys(MAT).filter(unlocked).forEach(m=>S.inv[m]=(S.inv[m]||0)+10)}],
-  ['ぜんぶ かいきん',()=>{S.ch=10;for(const k in S.cnt)S.cnt[k]=Math.max(S.cnt[k],30)}],['あたらしい ひ',()=>{newDay(true)}],['さいしょから',()=>{if(confirmReset()){localStorage.removeItem(KEY);location.reload()}}]].forEach(([n,f])=>{const b=sbtn(n,()=>{f();save();hud();openMenu()});b.style.width='168px';r.appendChild(b)});c.appendChild(r)}
-let resetArm=0;function confirmReset(){if(Date.now()-resetArm<3000)return true;resetArm=Date.now();plus('もういちど おすと けします');return false}
 // ---------------- はじめ（学年・主人公）
 function title(){openBox('まなびタウン（しさく）',body=>{box.querySelector('.x').classList.add('hide');body.appendChild(mk('がくねんを えらんでね','msg'));const g=mk('','grid6');
  for(let i=1;i<=6;i++){const b=mk(i+'ねん','gb pb');b.onclick=()=>{startAudio();snd('click');S.grade=i;pickChar()};g.appendChild(b)}body.appendChild(g)})}
@@ -578,13 +542,13 @@ let prev=null;
 function pickChar(){openBox('しゅじんこうを えらんでね',body=>{box.querySelector('.x').classList.add('hide');const cs=mk('','');cs.id='cs';prev={};
  [['b','おとこのこ'],['g','おんなのこ']].forEach(([w,n])=>{const d=mk('','who pb'+(S.who===w?' sel':''));const c=document.createElement('canvas');c.width=26;c.height=26;d.appendChild(c);d.appendChild(mk(n,''));prev[w]=c;d.onclick=()=>{snd('click');S.who=w;pickChar()};cs.appendChild(d)});
  const sw=mk('','sws');Object.entries(PAL.colors).forEach(([k,v])=>{const d=mk('','sw pb'+(S.hair===k?' sel':''));const i=document.createElement('i');i.style.background=`rgb(${v.rgb[0]})`;d.appendChild(i);d.onclick=()=>{snd('click');S.hair=k;pickChar()};sw.appendChild(d)});cs.appendChild(sw);body.appendChild(cs);
- const r=mk('','row');r.style.justifyContent='center';r.style.marginTop='16px';const go=sbtn('けってい',()=>{prev=null;S.started=true;newDay(true);P.x=S.pos[0]*T+16;P.y=S.pos[1]*T+28;P.dir='D';save();closeBox();hud()});go.style.width='200px';r.appendChild(go);body.appendChild(r)})}
+ const r=mk('','row');r.style.justifyContent='center';r.style.marginTop='16px';const go=sbtn('けってい',()=>{prev=null;S.started=true;newDay(true);P.x=S.pos[0]*T+16;P.y=S.pos[1]*T+28;P.dir='D';save();closeBox();hud();startEp(1)});go.style.width='200px';r.appendChild(go);body.appendChild(r)})}
 function drawPrev(t){if(!prev)return;for(const w of['b','g']){const x=prev[w].getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,26,26);const f=Math.floor(t/150)%4;x.drawImage(recolor(IM[w+'_idle'],S.hair),f*48+11,2*48+8,26,26,0,0,26,26)}}
 // ---------------- ループ
 function loop(t){moveTick(t);if(room)drawRoom(t);else if(!sliding)drawWorld(t);drawPrev(t);requestAnimationFrame(loop)}
 setInterval(()=>{if(S.started&&!working&&newDay(false)){P.x=S.pos[0]*T+16;P.y=S.pos[1]*T+28;hud()}},30000);
 loadAll().then(()=>{load();
  if(!S.started){S.world='north';S.pos=[4,9];P.x=4*T+16;P.y=9*T+28;hud();title()}
- else{const nd=newDay(false);P.x=S.pos[0]*T+16;P.y=S.pos[1]*T+28;hud();
+ else{const nd=newDay(false);if(!S.shopW.length)S.shopW=wearShop(rng(S.day+'w'));P.x=S.pos[0]*T+16;P.y=S.pos[1]*T+28;hud();if(S.ch<1)setTimeout(()=>startEp(1),400);
   if(S.set){const w=S.set.w||S.world;const sp=(SPOTS[w]||[]).find(x=>x.id===S.set.id);if(sp&&WK[sp.id]){S.world=w;const L=WK[sp.id].p.slice(-1)[0];P.x=L[0];P.y=L[1];setTimeout(()=>startWork(sp,true),300)}else S.set=null}}
  requestAnimationFrame(t=>{lastT=t;loop(t)})});

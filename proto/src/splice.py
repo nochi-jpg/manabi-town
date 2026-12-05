@@ -29,8 +29,13 @@ for w, path in {'b': '/home/claude/assets/mods/cozy-boy-bob/boy_hold.png', 'g': 
 if os.path.exists('/home/claude/town/data/icons.json'):
     for kk, v in json.load(open('/home/claude/town/data/icons.json')).items():
         data['A']['i_' + kk] = v
+for fn, pre in [('/home/claude/town/data/extra_A.json', ''), ]:
+    if os.path.exists(fn):
+        data['A'].update(json.load(open(fn)))
+if os.path.exists('/home/claude/town/data/wear.json'):
+    data['W'] = json.load(open('/home/claude/town/data/wear.json'))
 tpl = open('tpl.html').read()
-js = open('game.js').read()
+js = open('story.js').read() + '\n' + open('game.js').read() + '\n' + open('more.js').read()
 # 使う文字だけのフォント
 chars = set(re.sub(r'data:[^"\']+', '', tpl + js)) | set(qjs) | set(json.dumps(data.get('F', []), ensure_ascii=False))
 chars |= set(chr(c) for c in range(0x20, 0x7f))

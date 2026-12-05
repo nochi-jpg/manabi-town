@@ -61,7 +61,7 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 #mk{position:absolute;left:48px;top:96px;width:144px;height:144px;image-rendering:pixelated;z-index:25;pointer-events:none;opacity:0}
 #mk.show{animation:mk .6s ease-out both}
 @keyframes mk{0%{opacity:1;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}45%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-.plus{position:absolute;height:40px;font-size:24px;line-height:40px;text-align:center;color:#fff8c8;text-shadow:0 3px 0 #5a3e2b,2px 0 0 #5a3e2b,-2px 0 0 #5a3e2b,0 -2px 0 #5a3e2b;z-index:31;pointer-events:none;animation:plus 1.2s ease-out both;white-space:nowrap}
+.plus{position:absolute;height:40px;font-size:24px;line-height:40px;text-align:center;color:#fff8c8;text-shadow:0 3px 0 #5a3e2b,2px 0 0 #5a3e2b,-2px 0 0 #5a3e2b,0 -2px 0 #5a3e2b;z-index:45;pointer-events:none;animation:plus 1.2s ease-out both;white-space:nowrap}
 @keyframes plus{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.2)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 /* 作業の演出 */
 #banner{position:absolute;left:0;top:150px;width:960px;height:132px;z-index:32;pointer-events:none;overflow:hidden}
@@ -109,6 +109,22 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 .pips{position:absolute;right:16px;top:36px;display:flex;gap:10px}
 .pip{width:28px;height:28px;background:#c9a47a;box-shadow:0 0 0 3px #5a3e2b}
 .pip.g2{background:#ffe14a}.pip.g1{background:#bdf27a}.pip.g0{background:#8a8a96}
+/* v0.1 の のこり */
+.msg.sm{padding:4px 16px;line-height:24px}
+.letter{word-break:keep-all;overflow-wrap:anywhere;font-size:24px;line-height:40px;text-align:left;padding:16px 24px;height:272px}
+.letter.c{text-align:center;height:auto}
+.reps{display:flex;flex-direction:column;align-items:center;gap:8px}
+.reps .sb{width:560px}
+.wrd{display:flex;gap:16px;align-items:flex-start}
+.wprev{width:192px;height:192px;image-rendering:pixelated;border-width:8px;flex:none;background:#e8d3a4}
+.wr{flex:1;min-width:0}
+.wr .row{justify-content:center;margin-bottom:8px}
+.sp48{width:48px;height:48px;flex:none}
+.tr{gap:12px;justify-content:center;margin-bottom:8px}
+.lbw{width:150px;font-size:16px;flex:none;text-align:right}
+.codein{width:300px;height:40px;border-width:8px;font-family:Dot,monospace;font-size:20px;color:#5a3e2b;background:#fff8e8;padding:0 8px;letter-spacing:1px}
+.dgrid{display:grid;grid-template-columns:repeat(3,212px);gap:8px;justify-content:center;margin-top:4px}
+.dgrid .sb{width:212px}
 #ov{position:absolute;inset:0;background:rgba(43,36,51,.55);display:flex;align-items:center;justify-content:center;z-index:40}
 #box{width:720px;height:448px;border-width:18px;position:relative;padding:8px 12px}
 #box h1{font-size:24px;font-weight:normal;height:40px;line-height:40px;text-align:center}
@@ -124,6 +140,7 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 .pager .btn{position:static;width:96px}
 .msg{font-size:16px;line-height:28px;text-align:center;padding:24px 16px}
 #talk{position:absolute;left:16px;top:380px;width:928px;height:148px;border-width:18px;z-index:35;padding:6px 12px;font-size:24px;line-height:36px;cursor:pointer}
+#talk span{word-break:keep-all;overflow-wrap:anywhere}
 #talk b{display:block;font-weight:normal;font-size:16px;height:24px;line-height:24px}
 .hide{display:none!important}
 .tabs{display:flex;gap:8px;height:48px;margin-bottom:8px}
