@@ -39,4 +39,37 @@ for w,ids in OBJ.items():
 def durl(im):
   b=io.BytesIO();im.save(b,'PNG',optimize=True);return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
 objs={'tree':durl(M.TR(10))}
-os.chdir(cwd);json.dump(out,open('/home/claude/town/data/glow_masks.json','w'));json.dump(objs,open('/home/claude/town/data/objs.json','w'))
+# アイテムの絵（16x16）：きのこ＝森の地図の白いきのこ（足もとの草を消し、柄の下にふちを足す）／いちご＝自作のドット
+def fit16(im):
+  im=im.crop(im.getbbox());o=Image.new('RGBA',(16,16));o.paste(im,((16-im.width)//2,(16-im.height)//2),im);return o
+REC.clear();os.environ.pop('GAME',None)
+exec(compile(open('/home/claude/mock/east.py').read().replace('.save(','.__class__ and (lambda *a:None)('),'east','exec'),{'__name__':'m'})
+ea,ex,ey=[r for r in REC if (r[1],r[2])==(262,350)][0]
+emap=M.cv.crop((0,0,960,540))
+mush=emap.crop((ex,ey,ex+ea.width,ey+ea.height));mush.putalpha(ea.point(lambda v:255 if v>127 else 0));mush=mush.resize((ea.width//2,ea.height//2),Image.NEAREST)
+px=mush.load();OUT=(0x79,0x5e,0x53,255)
+for yy in range(mush.height):
+  for xx in range(mush.width):
+    if px[xx,yy][3] and px[xx,yy][:3]==(0x7a,0x85,0x54):px[xx,yy]=(0,0,0,0)
+mush=mush.crop(mush.getbbox());m2=Image.new('RGBA',(mush.width,mush.height+1));m2.paste(mush,(0,0));px=m2.load()
+H=mush.height
+stem=[xx for xx in range(mush.width) if px[xx,H-1][3]]
+for xx in stem:px[xx,H]=OUT
+px[min(stem)-1,H-1]=OUT;px[max(stem)+1,H-1]=OUT
+ICON={'kinoko':fit16(m2)}
+P=["................",".......Gd.......","....GdGGGGdG....","...GGGGGGGGGG...","...dRRGGGGRRd...","..dRlRRRRRRRRd..","..dRlRSRRRRSRd..","..dRRRRRRSRRRd..",
+   "..dRRSRRRRRRRd..","...dRRRRSRRRd...","...dRRSRRRRRd...","....dRRRRSRd....",".....dRSRRd.....","......dRRd......",".......dd.......","................"]
+col={'R':(0xd8,0x43,0x4a),'l':(0xee,0x6a,0x5e),'S':(0xff,0xe9,0xa8),'G':(0x5f,0x9a,0x48)}
+st=Image.new('RGBA',(16,16))
+for yy,row in enumerate(P):
+  for xx,ch in enumerate(row):
+    if ch in col:st.putpixel((xx,yy),col[ch]+(255,))
+al=st.split()[-1];ol=Image.new('RGBA',(16,16))
+for yy in range(16):
+  for xx in range(16):
+    nb=[st.getpixel((xx+dx,yy+dy)) for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)) if 0<=xx+dx<16 and 0<=yy+dy<16 and al.getpixel((xx+dx,yy+dy))]
+    if not al.getpixel((xx,yy)) and nb:ol.putpixel((xx,yy),(0x3f,0x6e,0x3a,255) if any(q[:3]==col['G'] for q in nb) else (0x7a,0x2a,0x34,255))
+ICON['ichigo']=Image.alpha_composite(ol,st)
+icons={k:durl(v) for k,v in ICON.items()}
+for k,v in ICON.items():v.resize((96,96),Image.NEAREST).save(f'/tmp/icon_{k}.png')
+os.chdir(cwd);json.dump(out,open('/home/claude/town/data/glow_masks.json','w'));json.dump(objs,open('/home/claude/town/data/objs.json','w'));json.dump(icons,open('/home/claude/town/data/icons.json','w'))

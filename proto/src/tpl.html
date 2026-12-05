@@ -48,6 +48,8 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 #ch.lock .c{pointer-events:none}
 .c.wide{grid-column:1 / span 2;width:440px;justify-self:center}
 #prog{position:absolute;left:12px;top:10px;width:496px;height:48px;z-index:12;font-size:16px;display:flex;align-items:center;justify-content:center;gap:12px;transition:opacity .2s}
+#guide{position:absolute;left:12px;top:10px;width:496px;height:48px;z-index:12;font-size:16px;display:flex;align-items:center;gap:8px;padding:0 4px;white-space:nowrap;overflow:hidden;pointer-events:none}
+#guide b{font-weight:normal;color:#b0682a;flex:none}
 #prog .cells{display:flex;gap:6px}
 #prog .cell{width:28px;height:20px;background:#7a5a3d;box-shadow:0 0 0 2px #5a3e2b}
 #prog .cell.on{background:#ffd84a;box-shadow:0 0 0 2px #5a3e2b,0 0 10px 2px rgba(255,230,120,.9);animation:glow 1.2s ease-in-out infinite alternate}
@@ -100,7 +102,7 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 .jp.g2{color:#ffe14a}.jp.g1{color:#bdf27a}.jp.g0{color:#c8d8f0}
 @keyframes jp{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:translateY(-18px);opacity:0}}
 .fan{position:absolute;left:204px;top:0;width:264px;height:110px;overflow:hidden;
- background:conic-gradient(from -20deg at 50% 100%,#bdf27a 0deg 12deg,#ffe14a 12deg 28deg,#bdf27a 28deg 40deg,transparent 40deg 360deg)}
+ background:conic-gradient(from -26deg at 50% 100%,#bdf27a 0deg 14deg,#ffe14a 14deg 38deg,#bdf27a 38deg 52deg,transparent 52deg 360deg)}
 .stem{position:absolute;left:128px;top:24px;width:8px;height:86px;background:#5f9a48;transform-origin:50% 100%}
 .stem.up{transition:top .25s ease-out;top:-120px}
 .crop{position:absolute;left:-28px;top:-48px;width:64px;height:64px;image-rendering:pixelated}
@@ -158,6 +160,7 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
   <div class="btn pb" id="menuBtn">メニュー</div>
   <div class="btn pb hide" id="backBtn">もどる</div>
   <div class="pb hide" id="prog"></div>
+  <div class="pb hide" id="guide"><b>やること</b><span></span></div>
   <div class="pb away" id="panel"><div id="q"></div><div id="ch"></div></div>
   <canvas id="mk" width="24" height="24"></canvas>
   <div id="mg" class="hide"></div>

@@ -26,6 +26,9 @@ GIRL = os.path.dirname([f for f in glob.glob('/home/claude/assets/packs/**/girl/
 for w, path in {'b': '/home/claude/assets/mods/cozy-boy-bob/boy_hold.png', 'g': GIRL + '/girl_hold.png'}.items():
     if w + '_hold' not in data['A']:
         data['A'][w + '_hold'] = 'data:image/png;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
+if os.path.exists('/home/claude/town/data/icons.json'):
+    for kk, v in json.load(open('/home/claude/town/data/icons.json')).items():
+        data['A']['i_' + kk] = v
 tpl = open('tpl.html').read()
 js = open('game.js').read()
 # 使う文字だけのフォント

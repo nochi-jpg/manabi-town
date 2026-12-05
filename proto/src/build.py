@@ -53,6 +53,7 @@ ICON={
  'nutscookie':comp('piknik_foods.png',2),'hachitoast':comp('bread_jam_honey_items.png',3),
 }
 for k,im in ICON.items():A['i_'+k]=png(fit16(im.convert('RGBA')))
+for k,v in json.load(open('data/icons.json')).items():A['i_'+k]=v  # きのこ・いちごは glow_masks.py で作る
 # ---- 家具（Basic_Furniture と new Wooden Furniture）
 bf_im,BF=comps(g('Objects/Basic_Furniture.png'))
 nf_im,NF=comps(P+'**/new Wooden Furniture.png')
