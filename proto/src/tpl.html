@@ -113,7 +113,7 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 .msg.sm{padding:4px 16px;line-height:24px}
 .letter{word-break:keep-all;overflow-wrap:anywhere;font-size:24px;line-height:40px;text-align:left;padding:16px 24px;height:272px}
 .letter.c{text-align:center;height:auto}
-.reps{display:flex;flex-direction:column;align-items:center;gap:8px}
+.reps{display:flex;flex-direction:column;align-items:center;gap:10px}
 .reps .sb{width:560px}
 .wrd{display:flex;gap:16px;align-items:flex-start}
 .wprev{width:192px;height:192px;image-rendering:pixelated;border-width:8px;flex:none;background:#e8d3a4}
@@ -123,12 +123,19 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 .tr{gap:12px;justify-content:center;margin-bottom:8px}
 .lbw{width:150px;font-size:16px;flex:none;text-align:right}
 .codein{width:300px;height:40px;border-width:8px;font-family:Dot,monospace;font-size:20px;color:#5a3e2b;background:#fff8e8;padding:0 8px;letter-spacing:1px}
-.dgrid{display:grid;grid-template-columns:repeat(3,212px);gap:8px;justify-content:center;margin-top:4px}
+.opt{display:grid;grid-template-columns:200px auto;column-gap:16px;row-gap:16px;align-items:center;justify-content:center;margin-top:16px}
+.opt .lb{font-size:16px;text-align:right}
+.opt .row{gap:16px}
+.opt .sb{width:200px}
+.tabs .tnote{margin-left:auto;align-self:center;font-size:16px;white-space:nowrap}
+.dgrid{display:grid;grid-template-columns:repeat(3,212px);gap:10px;justify-content:center;margin-top:4px}
 .dgrid .sb{width:212px}
+.dgrid.c4{grid-template-columns:repeat(4,160px)}
+.dgrid.c4 .sb{width:160px}
 #ov{position:absolute;inset:0;background:rgba(43,36,51,.55);display:flex;align-items:center;justify-content:center;z-index:40}
 #box{width:720px;height:448px;border-width:18px;position:relative;padding:8px 12px}
-#box h1{font-size:24px;font-weight:normal;height:40px;line-height:40px;text-align:center}
-#box .x{position:absolute;right:8px;top:4px;width:96px}
+#box h1{font-size:24px;font-weight:normal;height:48px;line-height:48px;text-align:center;margin-bottom:8px;padding:0 112px;white-space:nowrap;overflow:hidden}
+#box .x{position:absolute;right:12px;top:8px;width:96px}
 .row{display:flex;align-items:center;gap:8px;height:48px}
 .lst{display:grid;gap:8px}
 .card{height:64px;border-width:8px;display:flex;align-items:center;gap:8px;padding:0 8px;font-size:16px;overflow:hidden}
