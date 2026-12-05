@@ -37,7 +37,7 @@ for fn, pre in [('/home/claude/town/data/extra_A.json', ''), ]:
 if os.path.exists('/home/claude/town/data/wear.json'):
     data['W'] = json.load(open('/home/claude/town/data/wear.json'))
 tpl = open('tpl.html').read()
-js = open('story.js').read() + '\n' + open('game.js').read() + '\n' + open('more.js').read() + '\n' + open('events.js').read()
+js = open('story.js').read() + '\n' + open('game.js').read() + '\n' + open('more.js').read() + '\n' + open('events.js').read() + '\n' + open('shop.js').read()
 # 使う文字だけのフォント
 chars = set(re.sub(r'data:[^"\']+', '', tpl + js)) | set(qjs) | set(json.dumps(data.get('F', []), ensure_ascii=False))
 chars |= set(chr(c) for c in range(0x20, 0x7f))

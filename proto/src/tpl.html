@@ -162,6 +162,7 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
 .msg{font-size:16px;line-height:28px;text-align:center;padding:24px 16px}
 #talk{position:absolute;left:16px;top:380px;width:928px;height:148px;border-width:18px;z-index:35;padding:6px 12px;font-size:24px;line-height:36px;cursor:pointer}
 #talk span{word-break:keep-all;overflow-wrap:anywhere}
+#talk.hf{padding-left:136px}#talk i{position:absolute;left:0;top:0;width:112px;height:112px;background-size:100% 100%;display:none}#talk.hf i{display:block}
 #talk b{display:block;font-weight:normal;font-size:16px;height:24px;line-height:24px}
 .hide{display:none!important}
 .tabs{display:flex;gap:8px;height:48px;margin-bottom:8px}
@@ -211,7 +212,7 @@ body{font-family:Dot,monospace;color:#5a3e2b;-webkit-font-smoothing:none}
     <div class="btn pb" id="editBtn">かぐを おく</div>
     <div class="pb hide" id="tray"></div>
   </div>
-  <div class="pb hide" id="talk"><b></b><span></span></div>
+  <div class="pb hide" id="talk"><i></i><b></b><span></span></div>
   <div id="ov" class="hide"><div class="pb" id="box"></div></div>
   <div id="tip"></div>
 </div>

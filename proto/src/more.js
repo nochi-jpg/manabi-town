@@ -1,6 +1,6 @@
 // ================= v0.1 の のこり：物語・てがみ・ふくや・こうかん・セーブカード・メニュー・デバッグ
 // ---------------- 物語
-function playScene(L,done){let i=0;const next=()=>{if(i>=L.length){hud();done&&done();return}const [w,tx]=L[i++];say(NAMES[w]!=null?NAMES[w]:w,tx,next)};next()}
+function playScene(L,done){let i=0;const next=()=>{if(i>=L.length){hud();done&&done();return}const [w,tx,ex]=L[i++];say(NAMES[w]!=null?NAMES[w]:w,tx,next,w+(ex?':'+ex:''))};next()}
 async function startEp(n,done){S.ch=Math.max(S.ch,n);if(QUEST[n]&&!S.qdone.includes(n)&&!S.quest.includes(n))S.quest.push(n);
  if(n===10){S.clear=true;S.wear.h_hanakanmuri=(S.wear.h_hanakanmuri||0)+1}save();hud();
  runEvent(EP[n],[EPT[n],`だい ${n} わ`],done)}
@@ -17,14 +17,14 @@ function openMayor(){openBox('そんちょうの いえ',body=>{const d=()=>{bod
  r.appendChild(sbtn('ぜんぶ',()=>{if(!pay(Math.min(S.coin,left)))d()},S.coin<=0||left<=0));r.querySelectorAll('.sb').forEach(b=>b.style.width='140px');body.appendChild(r)};d()})}
 function pay(v){v=Math.min(v,S.coin,DEBT-S.paid);if(v<=0)return false;const before=S.paid;S.coin-=v;S.paid+=v;snd('ok');save();hud();
  const L=[];for(let n=2;n<=10;n++)if(S.paid>=EPAT[n]&&S.ch<n)L.push(n);
- if(L.length){closeBox();setTimeout(()=>playEpChain(L),200);return true}
+ if(L.length){closeBox();const go=()=>setTimeout(()=>playEpChain(L),200);if(room==='shop')leaveShop(go);else go();return true}
  if(before<9000&&S.paid>=9000){closeBox();say('そんちょう','あと すこしだね。おまつりまで いっしょに がんばろう。');return true}return false}
 // 村の人と はなす（おねがいの とちゅうなら とどける）
 function talkTo(s){const nm=s.lb.replace(/（.*/,'');{const dx=P.x-s.at[0],dy=P.y-s.at[1];s._dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'L':'R'):(dy<0?'U':'D')}const n=S.quest.find(q=>QUEST[q].npc===s.npc);
  if(n){const q=QUEST[n];if((S.inv[q.mat]||0)>=q.n){S.inv[q.mat]-=q.n;S.quest=S.quest.filter(x=>x!==n);S.qdone.push(n);const li=LETTERS.findIndex(l=>l.after===n);if(li>=0&&!S.mail.includes(li))S.mail.push(li);
    snd('ok');save();hud();return runEvent({cast:QDONE[n].cast,s:QDONE[n].s})}
-  return say(nm,`${QWAIT[s.npc]}（いま ${S.inv[q.mat]||0}こ）`)}
- const T=TALKS[s.npc]||{};let L=null;for(let c=S.ch;c>=0&&!L;c--)L=T[c];L=L||['……'];const i=(S.talkI[s.npc]||0)%L.length;S.talkI[s.npc]=i+1;save();say(nm,L[i])}
+  return say(nm,`${QWAIT[s.npc]}（いま ${S.inv[q.mat]||0}こ）`,null,s.npc)}
+ const T=TALKS[s.npc]||{};let L=null;for(let c=S.ch;c>=0&&!L;c--)L=T[c];L=L||['……'];const i=(S.talkI[s.npc]||0)%L.length;S.talkI[s.npc]=i+1;save();say(nm,L[i],null,npcFace(s.npc))}
 // ---------------- じいちゃんの てがみ
 function letterPages(i){const L=LETTERS[i],P=L.pages.slice(),pr=i>0?S.reply[i-1]:null;P[0]='まごへ。'+(L.open&&pr!=null?L.open[pr]+' ':'')+P[0];return P}
 function openLetter(i,review){let pg=0;const P=letterPages(i),L=LETTERS[i];

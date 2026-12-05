@@ -32,6 +32,9 @@ async def main():
     res.append(await pg.evaluate(CHK+"('work-q')"));await pg.screenshot(path='h_work.png')
     await pg.evaluate("location.reload()");await pg.wait_for_timeout(1500)
     await pg.evaluate("working=null;S.set=null;$('talk').classList.add('hide');panelOut();enterHome()");await pg.wait_for_timeout(600);res.append(await pg.evaluate(CHK+"('home')"));await pg.screenshot(path='h_home.png')
+    await pg.evaluate("leaveHome()");await pg.wait_for_timeout(200)
+    for sid in ['zakka','furn','cloth','mayor']:  # お店の中（あいさつの まど あり）
+      await pg.evaluate(f"enterShop('{sid}')");await pg.wait_for_timeout(900);res.append(await pg.evaluate(CHK+f"('shop-{sid}')"));await pg.evaluate("if(talkTy){clearInterval(talkTy);talkTy=null}$('talk').click();closeBox();leaveShopNow()");await pg.wait_for_timeout(300)
     n=0
     for ids,out in res:
       print(ids);[print('  ',x) for x in out];n+=len(out)

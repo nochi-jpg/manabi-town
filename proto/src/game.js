@@ -64,11 +64,8 @@ const SPOTS={
   {id:'board',lb:'けいじばん（ちゅうもんを みる）',r:[214,136,56,46],st:[7,6],f:'U',act:'board'},
   {id:'furn',lb:'かぐや（なかに はいる）',r:[592,24,108,116],st:[20,5],f:'U',act:'furn'},
   {id:'cloth',lb:'ふくや（なかに はいる）',r:[748,24,108,116],st:[25,5],f:'U',act:'cloth'},
-  {id:'sora',lb:'ソラ（はなす）',npc:'sora',at:[150,178],st:[4,6],f:'U',act:'talk'},
-  {id:'toru',lb:'トオル（はなす）',npc:'toru',at:[680,178],st:[21,6],f:'U',act:'talk'},
   {id:'koko',lb:'ココ（はなす）',npc:'koko',at:[784,178],st:[24,6],f:'U',act:'talk'},
-  {id:'midori',lb:'ミドリ（はなす）',npc:'midori',at:[628,178],st:[19,6],f:'U',act:'talk'},
-  {id:'saki',lb:'サキ（はなす）',npc:'saki',at:[832,178],st:[26,6],f:'U',act:'talk'},
+  {id:'midori',lb:'レベッカ（はなす）',npc:'midori',at:[628,178],st:[19,6],f:'U',act:'talk'},
  ],
  north:[
   {id:'home',lb:'じぶんの いえ（なかに はいる）',r:[84,92,96,104],st:[4,8],f:'U',act:'home'},
@@ -174,7 +171,7 @@ function drawWorld(t){ctx.drawImage(IM['map_'+S.world],0,0);
  if(S.world==='south'){if(!WATER){const c=document.createElement('canvas');c.width=c.height=32;c.getContext('2d').drawImage(IM.map_south,0,480,32,32,0,0,32,32);WATER=c}ctx.fillStyle=ctx.createPattern(WATER,'repeat');ctx.fillRect(0,540,960,EXTH)}
  if(S.world==='north')drawField(ctx);drawTree(ctx,t);drawSprout(ctx,t);drawGlow(t);
  // 奥にいる物から順に
- const items=[];for(const s of SPOTS[S.world])if(s.npc&&!(EV&&EV.actors[s.npc]))items.push({y:s.at[1],f:()=>{if(glowOn(s)){ctx.globalAlpha=glowA(s,t);ctx.drawImage(npcRing(s.npc),s.at[0]-48-6,s.at[1]-80-6);ctx.globalAlpha=1}
+ const items=[],ttlOn=stage.classList.contains('ttl');for(const s of SPOTS[S.world])if(s.npc&&!ttlOn&&!(EV&&EV.actors[s.npc]))items.push({y:s.at[1],f:()=>{if(glowOn(s)){ctx.globalAlpha=glowA(s,t);ctx.drawImage(npcRing(s.npc),s.at[0]-48-6,s.at[1]-80-6);ctx.globalAlpha=1}
   if(IM[nsKey(s.npc,'idle')])drawActor(ctx,s.npc,{x:s.at[0],y:s.at[1],dir:s._dir||'D'},t);else ctx.drawImage(IM['npc_'+s.npc],0,0,48,48,s.at[0]-48,s.at[1]-80,96,96)}});
  if(EV)for(const id in EV.actors){if(id==='me')continue;const a=EV.actors[id];items.push({y:a.y,f:()=>drawActor(ctx,id,a,t)})}
  if(!room)items.push({y:P.y,f:()=>drawPlayer(ctx,t)});items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
@@ -243,13 +240,14 @@ view.addEventListener('mouseleave',()=>{hoverId=null;showTip('')});
 for(const d of ['L','R','U','D']){const el=$('ar'+d);el.onclick=()=>{showTip('');goExit(d)};el.onmousemove=e=>{if(isTouch)return;const [x,y]=evPos(e);showTip(el.dataset.tip,x,y)};el.onmouseleave=()=>showTip('')}
 view.addEventListener('click',e=>{startAudio();if(EV||TTL||working||sliding||room||ovOpen()||talkOpen())return;const [x,y]=evPos(e);const s=hitSpot(x,y);if(!s)return;showTip('');snd('click');
  goTo(s.st,()=>{P.dir=s.f;doAct(s)})});
-function doAct(s){({zakka:openZakka,mayor:openMayor,board:openBoard,furn:openFurn,cloth:openCloth,home:enterHome,mail:openMail,sign:()=>say('たてふだ','「はいっては いけない」'),
+function doAct(s){({zakka:()=>enterShop('zakka'),mayor:()=>enterShop('mayor'),board:openBoard,furn:()=>enterShop('furn'),cloth:()=>enterShop('cloth'),home:enterHome,mail:openMail,sign:()=>say('たてふだ','「はいっては いけない」'),
  talk:()=>talkTo(s),work:()=>askWork(s)})[s.act]()}
 // ---------------- 会話まど
 const ME=()=>S.who==='g'?'わたし':'ぼく', fill=t=>String(t).replace(/\{I\}/g,ME());
 let talkCb=null,talkTy=null;const talkOpen=()=>!$('talk').classList.contains('hide');
-function say(name,text,cb){const t=$('talk'),sp=t.querySelector('span');t.querySelector('b').textContent=fill(name);t.classList.remove('hide');talkCb=cb||null;
- const full=fill(text);t._full=full;let i=0;clearInterval(talkTy);sp.textContent='';talkTy=setInterval(()=>{i++;sp.textContent=full.slice(0,i);if(i%2===0)tone(660,660,.02,'square',.015);if(i>=full.length){clearInterval(talkTy);talkTy=null}},24)}
+function say(name,text,cb,face){const t=$('talk'),sp=t.querySelector('span');t.querySelector('b').textContent=fill(name);talkCb=cb||null;
+ const fk=faceKey(name,face);t.classList.toggle('hf',!!fk);if(fk)t.querySelector('i').style.backgroundImage=`url(${A[fk]})`;t.classList.remove('hide');
+ const full=fill(text);t._full=full;sp.textContent=full;t.style.fontSize='24px';t.style.lineHeight='36px';if(t.scrollHeight>t.clientHeight+1){t.style.fontSize='20px';t.style.lineHeight='30px'}let i=0;clearInterval(talkTy);sp.textContent='';talkTy=setInterval(()=>{i++;sp.textContent=full.slice(0,i);if(i%2===0)tone(660,660,.02,'square',.015);if(i>=full.length){clearInterval(talkTy);talkTy=null}},24)}
 $('talk').onclick=()=>{if(talkTy){clearInterval(talkTy);talkTy=null;$('talk').querySelector('span').textContent=$('talk')._full;return}snd('click');$('talk').classList.add('hide');const f=talkCb;talkCb=null;f&&f()};
 // ---------------- まど（パネル）
 const ov=$('ov'),box=$('box');const ovOpen=()=>!ov.classList.contains('hide');
@@ -344,7 +342,7 @@ async function startWork(s,resume){working=s;busy=true;const w=WK[s.id];arrows()
 async function endWork(){const w=WK[working.id];panelOut();$('prog').classList.add('hide');$('mg').classList.add('hide');camReset(500);
  const back=w.p.slice(0,-1).reverse().concat([[working.st[0]*T+16,working.st[1]*T+28]]);S.set=null;FS.ph='none';TREE.down=0;save();
  await walkPath(back);working=null;busy=false;P.anim='idle';P.dir='D';arrows();hud()}
-$('backBtn').onclick=()=>{snd('click');if(room)leaveHome()};
+$('backBtn').onclick=()=>{snd('click');if(room==='shop')leaveShop();else if(room)leaveHome()};
 // ---- もんだい
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function qFor(sj){let g=S.grade;const db=QDB[sj];if(!db[g]){const ks=Object.keys(db).map(Number).sort((a,b)=>a-b);g=ks.filter(k=>k<=g).pop()||ks[0]}
@@ -506,11 +504,11 @@ function drawTray(){const t=$('tray');t.innerHTML='';const ids=Object.keys(S.fur
  t.append(pv,sp,nx)}
 function fIco(id){const im=IM['f_'+id];const c=document.createElement('canvas');const s=Math.max(im.width,im.height);c.width=c.height=s;const x=c.getContext('2d');x.drawImage(im,(s-im.width)/2,(s-im.height)/2);return c}
 let mouseR=null;
-RC.addEventListener('mousemove',e=>{mouseR=evPos(e);const o=rOrg(room||'living');const [x,y]=mouseR;const onSt=room==='kitchen'&&!holding&&x>=o.x&&x<o.x+RS*2+8&&y>=o.y-RS*1.6&&y<o.y+RS;RC.style.cursor=onSt||edit?'pointer':'default';if(!isTouch)showTip(onSt?'かまど（りょうりを する）':'',x,y)});RC.addEventListener('mouseleave',()=>mouseR=null);
+RC.addEventListener('mousemove',e=>{mouseR=evPos(e);if(room==='shop')return shopMove(...mouseR);const o=rOrg(room||'living');const [x,y]=mouseR;const onSt=room==='kitchen'&&!holding&&x>=o.x&&x<o.x+RS*2+8&&y>=o.y-RS*1.6&&y<o.y+RS;RC.style.cursor=onSt||edit?'pointer':'default';if(!isTouch)showTip(onSt?'かまど（りょうりを する）':'',x,y)});RC.addEventListener('mouseleave',()=>mouseR=null);
 function cellAt(x,y){const o=rOrg(room),d=rDim(room);const cx=Math.floor((x-o.x)/RS),cy=Math.floor((y-o.y)/RS);return[cx,cy,cx>=0&&cy>=0&&cx<d.w&&cy<d.h]}
 function canPut(f,cx,cy,ignore){const d=rDim(room);if(cx<0||cy<0||cx+f.w>d.w||cy+f.h>d.h)return false;if(room==='kitchen'&&cy<1&&cx<2)return false;
  for(const p of S.placed[room]){if(p===ignore)continue;const g=FCAT.find(x=>x.id===p.id);if(!!g.fl!==!!f.fl)continue;if(cx<p.x+g.w&&p.x<cx+f.w&&cy<p.y+g.h&&p.y<cy+f.h)return false}return true}
-RC.addEventListener('click',e=>{const [x,y]=evPos(e);const [cx,cy,inside]=cellAt(x,y);
+RC.addEventListener('click',e=>{const [x,y]=evPos(e);if(room==='shop')return shopClick(x,y);const [cx,cy,inside]=cellAt(x,y);
  {const o=rOrg(room);if(room==='kitchen'&&!holding&&x>=o.x&&x<o.x+RS*2+8&&y>=o.y-RS*1.6&&y<o.y+RS){snd('click');return openCook()}}
  if(!edit)return;
  if(holding){const f=FCAT.find(z=>z.id===holding.id);const px=cx-Math.floor((f.w-1)/2),py=cy-(f.h-1);if(inside&&canPut(f,px,py)){S.placed[room].push({id:f.id,x:px,y:py});thud();save();if(owned(f.id)<=0)holding=null;drawTray()}else tone(200,150,.1,'square',.05);return}
@@ -549,7 +547,7 @@ function pickChar(){openBox('しゅじんこうを えらんでね',body=>{box.q
  const r=mk('','row');r.style.justifyContent='center';r.style.marginTop='16px';const go=sbtn('けってい',()=>{prev=null;S.started=true;newDay(true);P.x=S.pos[0]*T+16;P.y=S.pos[1]*T+28;P.dir='D';save();closeBox();hud();startEp(1)});go.style.width='200px';r.appendChild(go);body.appendChild(r)})}
 function drawPrev(t){if(!prev)return;for(const w of['b','g']){const x=prev[w].getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,26,26);const f=Math.floor(t/150)%4;x.drawImage(recolor(IM[w+'_idle'],S.hair),f*48+11,2*48+8,26,26,0,0,26,26)}}
 // ---------------- ループ
-function loop(t){moveTick(t);if(room)drawRoom(t);else if(!sliding)drawWorld(t);drawPrev(t);requestAnimationFrame(loop)}
+function loop(t){moveTick(t);if(room==='shop')drawShop(t);else if(room)drawRoom(t);else if(!sliding)drawWorld(t);drawPrev(t);requestAnimationFrame(loop)}
 setInterval(()=>{if(S.started&&!working&&newDay(false)){P.x=S.pos[0]*T+16;P.y=S.pos[1]*T+28;hud()}},30000);
 function resumeGame(){const nd=newDay(false);if(!S.shopW.length)S.shopW=wearShop(rng(S.day+'w'));P.x=S.pos[0]*T+16;P.y=S.pos[1]*T+28;hud();if(S.ch<1)setTimeout(()=>startEp(1),400);
  if(S.set){const w=S.set.w||S.world;const sp=(SPOTS[w]||[]).find(x=>x.id===S.set.id);if(sp&&WK[sp.id]){S.world=w;const L=WK[sp.id].p.slice(-1)[0];P.x=L[0];P.y=L[1];setTimeout(()=>startWork(sp,true),300)}else S.set=null}}

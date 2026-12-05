@@ -31,7 +31,7 @@ function placeCast(cast){EV.actors={me:{}};for(const id in cast||{}){let v=cast[
  if(v==='spot'){const sp=SPOTS[S.world].find(s=>s.npc===id);if(!sp)continue;v=[sp.at[0],sp.at[1],'D']}
  if(id==='me'){P.x=v[0];P.y=v[1];P.dir=v[2]||'D';P.moving=false;P.path=[];continue}EV.actors[id]={x:v[0],y:v[1],dir:v[2]||'D',path:[]}}}
 async function evStep(st){
- if(typeof st[0]==='string'&&st[0][0]!=='@'){const [w,tx]=st;const p=posOf(w);if(p&&!EV.lock)evFeet(p[0],p[1],EV.z||1.7,500);return new Promise(r=>say(NAMES[w]!=null?NAMES[w]:w,tx,r))}
+ if(typeof st[0]==='string'&&st[0][0]!=='@'){const [w,tx]=st;const p=posOf(w);if(p&&!EV.lock)evFeet(p[0],p[1],EV.z||1.7,500);return new Promise(r=>say(NAMES[w]!=null?NAMES[w]:w,tx,r,w+(st[2]?':'+st[2]:'')))}
  const [c,a,b,d2]=st;
  switch(c){
   case '@go':case '@go&':{const pts=a==='me'?null:b;let pr;if(a==='me')pr=walkPath(b);else{const ac=actor(a);if(!ac)return;ac.path=pts.map(p=>p.slice());pr=new Promise(r=>ac.done=r)}if(c==='@go')await pr;return}
@@ -55,7 +55,7 @@ async function evStep(st){
 const SPR=['.ggg.....ggg.','gGGGg...gGGGg','gGGGGg.gGGGGg','.gGGGGsGGGGg.','..ggGGsGGgg..','....ggsgg....','......s......','......s......','......s......'];
 function drawSprout(x2,t){if(!EV||!EV.sprout||S.world!=='north')return;const e=t-EV.sprout,u=Math.min(1,e/1000),k=Math.max(1,Math.round(1+u*2)),W=SPR[0].length*k,H=SPR.length*k,x=Math.round(696-W/2),y=Math.round(160-H);
  const C={g:'#3f6e3a',G:'#6fae5a',s:'#4f8a42'};SPR.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=C[r[i]];if(!c)continue;x2.fillStyle=c;x2.fillRect(x+i*k,y+j*k,k,k)}})}
-async function runEvent(ev,title,done){if(EV)return;const w0=S.world,p0=[P.x,P.y,P.dir];busy=true;showTip('');
+async function runEvent(ev,title,done){if(EV)return;leaveShopNow();const w0=S.world,p0=[P.x,P.y,P.dir];busy=true;showTip('');
  EV={actors:{me:{}},tod:ev.tod||null,z:1.7};const st=$('stage');st.classList.add('ev');
  if(ev.w){await fadeTo(1,300);if(title){$('fade').style.opacity=1;await banner(title[0],title[1])}S.world=ev.w}
  placeCast(ev.cast);tintUpd();if(!ev.w)evFeet(P.x,P.y,1.8,500);if(ev.w)await fadeTo(0);
@@ -74,9 +74,7 @@ async function showTitle(){TTL={i:0,w0:S.world,p0:[P.x,P.y]};const st=$('stage')
  tl.onpointerdown=()=>startAudio();titlePan()}
 const TTW=['center','north','west','east','south'];
 async function titlePan(){while(TTL){const w=TTW[TTL.i++%TTW.length];await fadeTo(1,500);if(!TTL)return;S.world=w;EV={actors:{me:{}},tod:['day','morning'][TTL.i%2],z:1.4};
-  // 村の人を 道に そって 歩かせる
-  const L=SPOTS[w].filter(s=>s.npc);L.forEach((s,k)=>{const a={x:s.at[0],y:s.at[1]+28,dir:'D',path:[]};EV.actors[s.npc]=a;const y=a.y,x0=a.x;a.path=[[x0+(k%2?-120:120),y],[x0,y]];a.loop=1});
   tintUpd();camApply(0,-120*1.3,1.3,0);await fadeTo(0,500);camApply(960-960*1.3,-60*1.3,1.3,8000);
-  for(let k=0;k<16&&TTL;k++){await evWait(500);if(!TTL||!EV)return;for(const id in EV.actors){const a=EV.actors[id];if(a.path&&!a.path.length&&a.loop){a.path=[[a.x+(Math.random()<.5?-100:100),a.y],[a.x,a.y]]}}}}}
+  for(let k=0;k<16&&TTL;k++){await evWait(500);if(!TTL||!EV)return}}}
 async function titleGo(fresh){if(!TTL)return;S.world=TTL.w0;TTL=null;await fadeTo(1,400);EV=null;$('titleScr').classList.add('hide');$('stage').classList.remove('ttl');camReset(0);tintUpd();
  if(fresh||!S.started){S.world='north';S.pos=[4,9];P.x=4*T+16;P.y=9*T+28;hud();await fadeTo(0,400);title()}else{resumeGame();await fadeTo(0,400)}}
