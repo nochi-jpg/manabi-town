@@ -66,7 +66,7 @@ async function runEvent(ev,title,done){if(EV)return;const w0=S.world,p0=[P.x,P.y
 let TTL=null;
 const TT_MEL=[67,0,72,0,76,0,74,72,71,0,72,0,74,0,0,0,65,0,69,0,72,0,71,69,67,0,69,0,71,0,0,0],TT_BASS=[48,48,53,53,55,55,48,48];
 async function showTitle(){TTL={i:0,w0:S.world,p0:[P.x,P.y]};const st=$('stage');st.classList.add('ttl');P.x=-200;P.y=-200;
- const tl=$('titleScr');tl.classList.remove('hide');tl.innerHTML='';const logo=mk('まなびタウン','tlogo');const sub=mk('はたけを まもる 10の おはなし','tsub');const bx=mk('','tbtns');
+ const tl=$('titleScr');tl.classList.remove('hide');tl.innerHTML='';const logo=mk('','tlogo');logo.style.backgroundImage=`url(${A.logo})`;const sub=mk('はたけを まもる 10の おはなし','tsub');const bx=mk('','tbtns');
  const has=!!S.started;const b1=sbtn('はじめから',()=>{if(has){openBox('はじめから',body=>{body.appendChild(mk('さいしょから はじめると、いまの データは きえます。いいですか？','msg'));
    const r=mk('','row');r.style.justifyContent='center';r.style.gap='24px';r.appendChild(sbtn('はじめる',()=>{closeBox();const v=NEW();for(const k in S)delete S[k];Object.assign(S,v);save();titleGo(true)}));r.appendChild(sbtn('やめる',()=>closeBox()));r.querySelectorAll('.sb').forEach(b=>b.style.width='160px');body.appendChild(r)})}else titleGo(true)});
  const b2=sbtn('つづきから',()=>titleGo(false),!has);const b3=sbtn('セーブカードを よみこむ',loadCard);

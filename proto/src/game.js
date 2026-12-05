@@ -26,18 +26,18 @@ setInterval(bgmTick,200);
 function startAudio(){try{AC=AC||new AudioContext();AC.resume();bgmOn=true}catch(e){}}
 // ---------------- データ（素材・料理）
 const MAT={
- komugi:{n:'こむぎ',w:'north',subj:'rika',p:20,un:{lv:1},st:[['たがやす','hoe'],['たねまき','idle'],['みずやり','water'],['しゅうかく','hold_idle']],row:0},
- ichigo:{n:'いちご',w:'north',subj:'rika',p:30,un:{lv:3},st:[['たがやす','hoe'],['たねまき','idle'],['みずやり','water'],['しゅうかく','hold_idle']],row:1},
- tamanegi:{n:'たまねぎ',w:'north',subj:'rika',p:30,un:{ch:7},st:[['たがやす','hoe'],['たねまき','idle'],['みずやり','water'],['しゅうかく','hold_idle']],row:0},
- mokuzai:{n:'もくざい',w:'east',subj:'kokugo',p:25,un:{lv:1},st:[['きる','chop'],['きる','chop'],['はこぶ','hold_idle']]},
- kinoko:{n:'きのこ',w:'east',subj:'kokugo',p:25,un:{lv:3},st:[['さがす','idle'],['とる','hold_idle']]},
- kinomi:{n:'きのみ',w:'east',subj:'kokugo',p:30,un:{ch:3},st:[['ゆらす','chop'],['ひろう','hold_idle']]},
- milk:{n:'ミルク',w:'west',subj:'shakai',p:20,un:{lv:1},st:[['なでる','idle'],['しぼる','hold_idle']]},
- tamago:{n:'たまご',w:'west',subj:'shakai',p:25,un:{lv:3},st:[['えさやり','water'],['あつめる','hold_idle']]},
- hachimitsu:{n:'はちみつ',w:'west',subj:'shakai',p:40,un:{ch:9},st:[['けむり','water'],['とる','hold_idle']]},
- sakana:{n:'さかな',w:'south',subj:'sansu',p:25,un:{lv:1},st:[['なげる','water'],['つりあげる','hold_idle']]},
- oosakana:{n:'おおきな さかな',w:'south',subj:'sansu',p:60,un:{lv:3},st:[['こぎだす','idle'],['なげる','water'],['つりあげる','hold_idle']]},
- kai:{n:'かい',w:'south',subj:'sansu',p:30,un:{ch:5},st:[['ほる','hoe'],['ひろう','hold_idle']]},
+ komugi:{n:'こむぎ',w:'north',subj:'rika',p:30,un:{lv:1},st:[['たがやす','hoe'],['たねまき','idle'],['みずやり','water'],['しゅうかく','hold_idle']],row:0},
+ ichigo:{n:'いちご',w:'north',subj:'rika',p:45,un:{lv:3},st:[['たがやす','hoe'],['たねまき','idle'],['みずやり','water'],['しゅうかく','hold_idle']],row:1},
+ tamanegi:{n:'たまねぎ',w:'north',subj:'rika',p:45,un:{ch:7},st:[['たがやす','hoe'],['たねまき','idle'],['みずやり','water'],['しゅうかく','hold_idle']],row:0},
+ mokuzai:{n:'もくざい',w:'east',subj:'kokugo',p:40,un:{lv:1},st:[['きる','chop'],['きる','chop'],['はこぶ','hold_idle']]},
+ kinoko:{n:'きのこ',w:'east',subj:'kokugo',p:40,un:{lv:3},st:[['さがす','idle'],['とる','hold_idle']]},
+ kinomi:{n:'きのみ',w:'east',subj:'kokugo',p:45,un:{ch:3},st:[['ゆらす','chop'],['ひろう','hold_idle']]},
+ milk:{n:'ミルク',w:'west',subj:'shakai',p:30,un:{lv:1},st:[['なでる','idle'],['しぼる','hold_idle']]},
+ tamago:{n:'たまご',w:'west',subj:'shakai',p:40,un:{lv:3},st:[['えさやり','water'],['あつめる','hold_idle']]},
+ hachimitsu:{n:'はちみつ',w:'west',subj:'shakai',p:60,un:{ch:9},st:[['けむり','water'],['とる','hold_idle']]},
+ sakana:{n:'さかな',w:'south',subj:'sansu',p:40,un:{lv:1},st:[['なげる','water'],['つりあげる','hold_idle']]},
+ oosakana:{n:'おおきな さかな',w:'south',subj:'sansu',p:90,un:{lv:3},st:[['こぎだす','idle'],['なげる','water'],['つりあげる','hold_idle']]},
+ kai:{n:'かい',w:'south',subj:'sansu',p:45,un:{ch:5},st:[['ほる','hoe'],['ひろう','hold_idle']]},
 };
 const ICO={komugi:'komugi',ichigo:'ichigo',tamanegi:'tamanegi',mokuzai:'mokuzai',kinoko:'kinoko',kinomi:'kinomi',milk:'milk',tamago:'tamago',hachimitsu:'hachimitsu',sakana:'sakana',oosakana:'oosakana',kai:'kai'};
 const DISH={
@@ -101,7 +101,8 @@ const SPOTS={
 for(const w in SPOTS)for(const s of SPOTS[w])if(s.npc)s.r=[s.at[0]-18,s.at[1]-46,36,50];
 // ---------------- セーブ
 const KEY='manabi-town-proto-1';
-const NEW=()=>({v:1,grade:3,who:'b',hair:'aka',stamina:40,coin:0,paid:0,ch:0,inv:{},cnt:{rika:0,kokugo:0,shakai:0,sansu:0},prog:{},
+const SMAX=25;
+const NEW=()=>({v:1,grade:3,who:'b',hair:'aka',stamina:SMAX,coin:0,paid:0,ch:0,inv:{},cnt:{rika:0,kokugo:0,shakai:0,sansu:0},prog:{},
  world:'north',pos:[4,9],day:'',flyer:'',shopF:[],orders:[],furn:{},placed:{living:[],kitchen:[],bed:[]},talkI:{},started:false,set:null,
  quest:[],qdone:[],mail:[],letters:[],reply:{},clear:false,wear:{},outfit:{},shopW:[],pid:'',trade:null,used:[]});
 let S=NEW();
@@ -110,7 +111,7 @@ let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localS
 // 1日（朝8時で切りかわる）
 function dayKey(){const d=new Date(Date.now()-8*3600e3);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function rng(seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
-function newDay(force){const k=dayKey();if(S.day===k&&!force)return false;S.day=k;S.stamina=40;const r=rng(k);
+function newDay(force){const k=dayKey();if(S.day===k&&!force)return false;S.day=k;S.stamina=SMAX;const r=rng(k);
  const ms=Object.keys(MAT).filter(unlocked);S.flyer=ms[Math.floor(r()*ms.length)]||'komugi';
  const ids=FCAT.map(f=>f.id);S.shopF=[];while(S.shopF.length<8&&ids.length)S.shopF.push(ids.splice(Math.floor(r()*ids.length),1)[0]);
  S.shopW=wearShop(r);S.orders=makeOrders(r);if(!S.set){S.world='north';S.pos=[4,9]}save();return true}
@@ -183,7 +184,7 @@ function drawWorld(t){ctx.drawImage(IM['map_'+S.world],0,0);
 function burst(x,y,c,n,pow,size){const t=performance.now();for(let i=0;i<n;i++){const a=-Math.PI*Math.random();parts.push({t0:t+Math.random()*40,life:380+Math.random()*200,x:x+(Math.random()*2-1)*24,y,vx:Math.cos(a)*pow,vy:Math.sin(a)*pow,gy:1.4,c,s:Math.random()<.4?size:2})}}
 function sparkle(x,y,n){const t=performance.now();for(let i=0;i<n;i++)parts.push({t0:t+i*40,life:450,x:x+(Math.random()*2-1)*30,y:y+Math.random()*20,vx:0,vy:-.4,gy:0,c:i%2?'#fff8c8':'#ffffff',s:3})}
 // ---------------- 時間帯（スタミナ10ごと）
-function tintUpd(){const used=40-S.stamina;let c=used<10?'#ffffff':used<20?'#fff6e6':used<30?'#ffc9a0':'#7d86c4';if(EV&&EV.tod)c=TODC[EV.tod];$('tint').style.backgroundColor=c}
+function tintUpd(){const u=(SMAX-S.stamina)/SMAX;let c=u<.25?'#ffffff':u<.5?'#fff6e6':u<.75?'#ffc9a0':'#7d86c4';if(EV&&EV.tod)c=TODC[EV.tod];$('tint').style.backgroundColor=c}
 // ---------------- HUD
 function guideText(){if(S.mail.length)return 'ゆうびんうけに てがみが とどいてるよ！';
  const qd=S.quest.find(n=>(S.inv[QUEST[n].mat]||0)>=QUEST[n].n);if(qd)return `${NAMES[QUEST[qd].npc]}に ${itemName(QUEST[qd].mat)}を とどけよう！`;
@@ -195,7 +196,7 @@ function guideText(){if(S.mail.length)return 'ゆうびんうけに てがみが
  return 'あさ 8じまで へやを かざって まとう！'}
 function guideUpd(){const g=$('guide');if(!g)return;g.classList.toggle('hide',!!working||!!room||!S.started||ovOpen());const t=guideText();if(g._t!==t){g._t=t;g.querySelector('span').textContent=t;g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump')}}
 setInterval(guideUpd,500);
-let coinShown=null;function hud(){guideUpd();$('barIn').style.width=(S.stamina/40*100)+'%';$('genN').textContent=S.stamina;tintUpd();arrows();
+let coinShown=null;function hud(){if(S.stamina>SMAX)S.stamina=SMAX;guideUpd();$('barIn').style.width=(S.stamina/SMAX*100)+'%';$('genN').textContent=S.stamina;tintUpd();arrows();
  const el=$('coinN');if(coinShown===null||coinShown===S.coin){coinShown=S.coin;el.textContent=S.coin;return}const a=coinShown,b=S.coin,t0=performance.now();coinShown=b;bump($('hud'));
  (function f(t){const u=Math.min(1,(t-t0)/500);el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-u,3)));if(u<1)requestAnimationFrame(f)})(t0)}
 // ---------------- 道さがし

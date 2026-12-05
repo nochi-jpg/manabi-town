@@ -13,10 +13,12 @@ k = h.index(';\n', j)
 data = json.loads(h[i:j])
 qjs = h[j + len(', QDB='):k]
 # 追加の絵
-GL = json.load(open('/home/claude/town/data/glow_masks.json'))
-data['G'] = {kk: {'x': v['x'], 'y': v['y']} for kk, v in GL.items()}
-for kk, v in GL.items():
-    data['A']['g_' + kk] = v['m']
+GLF = '/home/claude/town/data/glow_masks.json'  # ないときは いまの HTML の ものを そのまま つかう
+if os.path.exists(GLF):
+    GL = json.load(open(GLF))
+    data['G'] = {kk: {'x': v['x'], 'y': v['y']} for kk, v in GL.items()}
+    for kk, v in GL.items():
+        data['A']['g_' + kk] = v['m']
 if os.path.exists('/home/claude/town/data/objs.json'):
     for kk, v in json.load(open('/home/claude/town/data/objs.json')).items():
         data['A']['o_' + kk] = v
